@@ -618,7 +618,7 @@ export default function Obal() {
       <header className="obal-lista">
         {/* Nadpis tu není: kde člověk je, říká obal pod lištou. Uprostřed
             jsou kroky zpět a znovu, ať na ně dosáhne palec z obou stran. */}
-        <button className="obal-tise" onClick={zpet}>Zpět</button>
+        <button className="obal-ikona obal-odejit" onClick={zpet} aria-label="Zpět"><Ikona i="zpet" /></button>
         <div className="obal-kroky">
           <button className="obal-ikona" onClick={vratit} disabled={!lzeVratit} aria-label="Krok zpět">
             <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></svg>
@@ -630,7 +630,7 @@ export default function Obal() {
         <button className="obal-hotovo" onClick={dokonci} disabled={prazdny}>Hotovo</button>
       </header>
 
-      <div className="obal-scena-obal">
+      <main className="obal-plocha">
         <div className={`obal-scena${nastroj === "stetec" ? " kresli" : ""}`} ref={scena}
           onPointerDown={dolu} onPointerMove={pohyb} onPointerUp={nahoru} onPointerCancel={nahoru} onLostPointerCapture={nahoru}>
           <canvas ref={platno} className="obal-platno" />
@@ -638,17 +638,17 @@ export default function Obal() {
           {prazdny && (
             <div className="obal-prazdny">
               <button className="obal-velke" onPointerDown={(e) => e.stopPropagation()} onClick={() => vyberFotky.current?.click()}>
-                Vybrat fotku
+                <Ikona i="fotka" />Vybrat fotku
               </button>
               <span>nebo začni textem na barvě</span>
             </div>
           )}
         </div>
-      </div>
+      </main>
 
       <input ref={vyberFotky} type="file" accept="image/*" hidden onChange={vybranaFotka} />
 
-      <div className="obal-panel">
+      <section className="obal-panel" aria-label="Nastavení nástroje">
         {nastroj === "orez" && (
           <PanelOrez dok={dok} maFotku={!!(dok.fotka && fotka)} vyber={() => vyberFotky.current?.click()}
             zapamatuj={zapamatuj} zmen={zmen} fotka={fotka} rychle={rychle} dorovnej={dorovnej} />
@@ -664,10 +664,10 @@ export default function Obal() {
         {nastroj === "nalepky" && (
           <PanelNalepky v={vybranaPosuvna?.druh === "nalepka" ? vybranaPosuvna : null} zalozka={zalozka} setZalozka={setZalozka}
             pridej={pridejNalepku} napis={(n) => pridejText(n.text, n.pismo, n.proklad)}
-            kopie={kopie} navrch={navrch} smaz={smazVybranou} zapamatuj={zapamatuj} zmenVrstvu={zmenVrstvu} />
+            kopie={kopie} navrch={navrch} smaz={smazVybranou} odznac={() => setVybrano(null)} zapamatuj={zapamatuj} zmenVrstvu={zmenVrstvu} />
         )}
         {nastroj === "stetec" && <PanelStetec stetec={stetec} setStetec={setStetec} />}
-      </div>
+      </section>
 
       <nav className="obal-dok" aria-label="Nástroje">
         {NASTROJE.map((n) => (
@@ -698,14 +698,14 @@ export default function Obal() {
       {hotovo && (
         <div className="obal-vysledek">
           <div className="obal-lista">
-            <button className="obal-tise" onClick={zavriHotovo}>Upravit</button>
-            <h1 className="obal-nadpis">Hotovo</h1>
-            <span className="obal-lista-vpravo" />
+            <button className="obal-tise" onClick={zavriHotovo}><Ikona i="zpet" />Upravit</button>
+            <h1 className="obal-nadpis">Obal je hotový</h1>
+            <span />
           </div>
           <img src={hotovo.url} alt="Hotový obal placky" className="obal-vysledek-obr" />
           <div className="obal-akce">
             <button className="hl" onClick={sdilej}>Uložit nebo sdílet</button>
-            <button className="ve" onClick={stahni}>Stáhnout</button>
+            <button className="ve" onClick={stahni}>Stáhnout soubor</button>
           </div>
           <p className="obal-rada">Na iPhonu jde obrázek uložit i podržením prstu: Přidat do Fotek.</p>
           <button className="obal-tise obal-novy" onClick={novyObal}>Začít nový obal</button>
@@ -748,20 +748,104 @@ type Zmen = (uprav: (d: Dokument) => void) => void;
 type ZmenVrstvu = <T extends Posuvna>(id: string, uprav: (v: T) => void) => void;
 interface Tahani { rychle: React.MutableRefObject<boolean>; dorovnej: () => void }
 
+/** Tenké obrysové ikony 24×24, stejné jako v liště nástrojů. */
+const IKONY = {
+  zpet: <path d="M15 5l-7 7 7 7" />,
+  fotka: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="m21 15-4.5-4.5L8 19" /></>,
+  otocit: <><path d="M20 12a8 8 0 1 1-2.35-5.65" /><path d="M20 4v4.5h-4.5" /></>,
+  zrcadlit: <><path d="M12 3v18" /><path d="M8.5 7 3 17h5.5z" /><path d="M15.5 7 21 17h-5.5z" /></>,
+  bezFotky: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 4l16 16" /></>,
+  prepsat: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13 7 4 4" /></>,
+  kopie: <><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2" /><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" /></>,
+  navrch: <><path d="m12 4 8.5 4.5L12 13 3.5 8.5z" /><path d="m3.5 13 8.5 4.5 8.5-4.5" /></>,
+  smazat: <><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  nahodne: <><path d="M4 7h3c5 0 5 10 10 10h3" /><path d="M4 17h3c2 0 3-1.5 4-3.5M13 9.5c1-2 2-2.5 4-2.5h3" /><path d="m18 4 3 3-3 3M18 14l3 3-3 3" /></>,
+};
+
+function Ikona({ i }: { i: keyof typeof IKONY }) {
+  return <svg viewBox="0 0 24 24" aria-hidden>{IKONY[i]}</svg>;
+}
+
+/** Panel nástroje: nahoře pevná hlavička (záložky nebo název a akce),
+ *  pod ní obsah, který se posouvá. Panel má pořád stejnou výšku, takže
+ *  obal při přepínání nástrojů neposkakuje. */
+function Panel({ hlava, children, popis }: { hlava: React.ReactNode; children: React.ReactNode; popis: string }) {
+  return (
+    <>
+      <div className="obal-panel-hlava">{hlava}</div>
+      <div className="obal-panel-telo" role="region" aria-label={popis}>{children}</div>
+    </>
+  );
+}
+
+function Nazev({ children, zpet }: { children: React.ReactNode; zpet?: { popis: string; akce: () => void } }) {
+  return (
+    <div className="obal-nazev">
+      {zpet && (
+        <button className="obal-nazev-zpet" onClick={zpet.akce} aria-label={zpet.popis}><Ikona i="zpet" /></button>
+      )}
+      <h2>{children}</h2>
+    </div>
+  );
+}
+
+/** Ikonová tlačítka v hlavičce panelu. Popisek je vidět jako bublina
+ *  u myši a čte ho čtečka obrazovky. */
+function IkonyAkci({ polozky }: { polozky: [keyof typeof IKONY, string, () => void][] }) {
+  return (
+    <div className="obal-ikony-akci">
+      {polozky.map(([i, popis, akce]) => (
+        <button key={popis} onClick={akce} aria-label={popis} title={popis}><Ikona i={i} /></button>
+      ))}
+    </div>
+  );
+}
+
+/** Velká tlačítka s ikonou a popiskem (Jiná fotka, Otočit…). */
+function Nastroje({ polozky }: { polozky: [keyof typeof IKONY, string, () => void][] }) {
+  return (
+    <div className="obal-nastroje">
+      {polozky.map(([i, popis, akce]) => (
+        <button key={popis} onClick={akce}><Ikona i={i} /><span>{popis}</span></button>
+      ))}
+    </div>
+  );
+}
+
+function Zalozky<T extends string>({ moznosti, hodnota, zmena, popis }: {
+  moznosti: readonly (readonly [T, string])[]; hodnota: T; zmena: (t: T) => void; popis: string;
+}) {
+  return (
+    <div className="obal-zalozky" role="tablist" aria-label={popis}>
+      {moznosti.map(([id, text]) => (
+        <button key={id} role="tab" aria-selected={hodnota === id} className={hodnota === id ? "ted" : ""} onClick={() => zmena(id)}>{text}</button>
+      ))}
+    </div>
+  );
+}
+
 function Posuvnik({ popis, hodnota, min, max, vychozi, zmena, zacni, skonci, jednotka = "" }: {
   popis: string; hodnota: number; min: number; max: number; vychozi?: number;
   zmena: (n: number) => void; zacni: () => void; skonci?: () => void; jednotka?: string;
 }) {
   const proc = ((hodnota - min) / (max - min)) * 100;
-  const nula = vychozi !== undefined && min < 0 ? ((0 - min) / (max - min)) * 100 : 0;
+  const stred = vychozi !== undefined && min < 0;
+  const nula = stred ? ((vychozi - min) / (max - min)) * 100 : 0;
+  const n = Math.round(hodnota);
+  const text = `${stred && n > 0 ? "+" : ""}${n}${jednotka}`;
+  const zmeneno = vychozi !== undefined && n !== vychozi;
+  const vynuluj = () => { if (vychozi !== undefined && zmeneno) { zacni(); zmena(vychozi); skonci?.(); } };
   return (
-    <label className="obal-posuvnik">
-      <span onDoubleClick={() => { if (vychozi !== undefined) { zacni(); zmena(vychozi); skonci?.(); } }}>{popis}</span>
-      <input type="range" min={min} max={max} value={hodnota} aria-valuetext={`${Math.round(hodnota)}${jednotka}`}
+    <label className="obal-posuvnik" onDoubleClick={vynuluj}>
+      <span className="obal-posuvnik-hlava">
+        <span>{popis}</span>
+        <output className={zmeneno ? "zmeneno" : ""}>{text}</output>
+      </span>
+      <input type="range" min={min} max={max} value={hodnota} aria-valuetext={text}
         style={{ "--od": `${Math.min(nula, proc)}%`, "--do": `${Math.max(nula, proc)}%` } as React.CSSProperties}
         onPointerDown={zacni} onKeyDown={zacni} onPointerUp={skonci} onKeyUp={skonci} onBlur={skonci}
         onChange={(e) => zmena(Number(e.target.value))} />
-      <output>{Math.round(hodnota)}{jednotka}</output>
     </label>
   );
 }
@@ -791,20 +875,27 @@ function Barvy({ popis, barvy, hodnota, zmena, zacni }: {
   );
 }
 
-function Prepinac({ popis, zap, zmena }: { popis: string; zap: boolean; zmena: (z: boolean) => void }) {
+function Prepinac({ popis, zap, zmena, skryty }: { popis: string; zap: boolean; zmena: (z: boolean) => void; skryty?: boolean }) {
   return (
-    <button className={`obal-prepinac${zap ? " zap" : ""}`} role="switch" aria-checked={zap} onClick={() => zmena(!zap)}>
-      <span>{popis}</span><i />
+    <button className={`obal-prepinac${zap ? " zap" : ""}`} role="switch" aria-checked={zap} aria-label={skryty ? popis : undefined}
+      onClick={() => zmena(!zap)}>
+      {!skryty && <span>{popis}</span>}<i />
     </button>
   );
 }
 
-function Cipy<T extends string>({ moznosti, hodnota, zmena }: { moznosti: [T, string][]; hodnota: T; zmena: (t: T) => void }) {
+/** Segmentový přepínač: jedna volba z několika (Fix / Sprej / Neon…). */
+function Segmenty<T extends string>({ moznosti, hodnota, zmena, popis }: {
+  moznosti: [T, string][]; hodnota: T; zmena: (t: T) => void; popis: string;
+}) {
   return (
-    <div className="obal-cipy">
-      {moznosti.map(([id, popis]) => (
-        <button key={id} className={hodnota === id ? "ted" : ""} aria-pressed={hodnota === id} onClick={() => zmena(id)}>{popis}</button>
-      ))}
+    <div className="obal-skupina" role="group" aria-label={popis}>
+      <span className="obal-nad">{popis}</span>
+      <div className="obal-segmenty">
+        {moznosti.map(([id, text]) => (
+          <button key={id} className={hodnota === id ? "ted" : ""} aria-pressed={hodnota === id} onClick={() => zmena(id)}>{text}</button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -816,25 +907,27 @@ function PanelOrez({ dok, maFotku, vyber, zapamatuj, zmen, fotka, rychle, dorovn
 } & Tahani) {
   const orez = (uprav: (o: Dokument["orez"]) => Dokument["orez"]) =>
     zmen((d) => { d.orez = fotka ? omezOrez(fotka.img, uprav(d.orez)) : uprav(d.orez); });
+  if (!maFotku) {
+    return (
+      <Panel popis="Fotka" hlava={<Nazev>Fotka</Nazev>}>
+        <button className="obal-velke obal-druhotne obal-pridat" onClick={vyber}><Ikona i="fotka" />Vybrat fotku</button>
+        <Barvy popis="Nebo jen barevný podklad" barvy={POZADI} hodnota={dok.pozadi} zacni={zapamatuj} zmena={(b) => zmen((d) => { d.pozadi = b; })} />
+      </Panel>
+    );
+  }
   return (
-    <>
-      <div className="obal-tlacitka">
-        <button onClick={vyber}>{maFotku ? "Jiná fotka" : "Vybrat fotku"}</button>
-        {maFotku && <>
-          <button onClick={() => { zapamatuj(); orez((o) => ({ ...o, x: -o.y, y: o.x, otoceni: ((o.otoceni + 1) % 4) as 0 | 1 | 2 | 3 })); }}>Otočit</button>
-          <button onClick={() => { zapamatuj(); orez((o) => ({ ...o, x: -o.x, zrcadlo: !o.zrcadlo })); }}>Zrcadlit</button>
-          <button onClick={() => { zapamatuj(); zmen((d) => { d.fotka = false; }); }}>Bez fotky</button>
-        </>}
-      </div>
-      {maFotku ? <>
-        <Posuvnik popis="Přiblížit" hodnota={dok.orez.zoom * 100} min={100} max={600}
-          zacni={() => { zapamatuj(); rychle.current = true; }} skonci={dorovnej}
-          zmena={(n) => orez((o) => ({ ...o, zoom: n / 100 }))} />
-        <p className="obal-rada">Fotku posouvej prstem, dvěma prsty přibližuj.</p>
-      </> : (
-        <Barvy popis="Podklad" barvy={POZADI} hodnota={dok.pozadi} zacni={zapamatuj} zmena={(b) => zmen((d) => { d.pozadi = b; })} />
-      )}
-    </>
+    <Panel popis="Ořez" hlava={<Nazev>Ořez</Nazev>}>
+      <Nastroje polozky={[
+        ["fotka", "Jiná fotka", vyber],
+        ["otocit", "Otočit", () => { zapamatuj(); orez((o) => ({ ...o, x: -o.y, y: o.x, otoceni: ((o.otoceni + 1) % 4) as 0 | 1 | 2 | 3 })); }],
+        ["zrcadlit", "Zrcadlit", () => { zapamatuj(); orez((o) => ({ ...o, x: -o.x, zrcadlo: !o.zrcadlo })); }],
+        ["bezFotky", "Bez fotky", () => { zapamatuj(); zmen((d) => { d.fotka = false; }); }],
+      ]} />
+      <Posuvnik popis="Přiblížení" hodnota={dok.orez.zoom * 100} min={100} max={600} vychozi={100} jednotka=" %"
+        zacni={() => { zapamatuj(); rychle.current = true; }} skonci={dorovnej}
+        zmena={(n) => orez((o) => ({ ...o, zoom: n / 100 }))} />
+      <p className="obal-rada">Fotku posouvej prstem, dvěma prsty přibližuj.</p>
+    </Panel>
   );
 }
 
@@ -850,52 +943,62 @@ const UPRAVY: { klic: keyof Dokument["upravy"]; popis: string; min: number }[] =
 function PanelUpravy({ dok, zapamatuj, zmen, rychle, dorovnej }: { dok: Dokument; zapamatuj: () => void; zmen: Zmen } & Tahani) {
   const zmeneno = Object.values(dok.upravy).some((x) => x !== 0);
   return (
-    <>
+    <Panel popis="Úpravy" hlava={<>
+      <Nazev>Úpravy</Nazev>
+      <button className="obal-text-akce" disabled={!zmeneno}
+        onClick={() => { zapamatuj(); zmen((d) => { for (const u of UPRAVY) d.upravy[u.klic] = 0; }); }}>Obnovit</button>
+    </>}>
       {UPRAVY.map((u) => (
         <Posuvnik key={u.klic} popis={u.popis} hodnota={dok.upravy[u.klic]} min={u.min} max={100} vychozi={0}
           zacni={() => { zapamatuj(); rychle.current = true; }} skonci={dorovnej}
           zmena={(n) => zmen((d) => { d.upravy[u.klic] = n; })} />
       ))}
-      {zmeneno && (
-        <div className="obal-tlacitka">
-          <button onClick={() => { zapamatuj(); zmen((d) => { for (const u of UPRAVY) d.upravy[u.klic] = 0; }); }}>Vrátit úpravy</button>
-        </div>
-      )}
-    </>
+      <p className="obal-rada">Dvojklik na posuvník ho vrátí na nulu.</p>
+    </Panel>
   );
 }
 
 function PanelEfekty({ dok, efekt, setEfekt, zapamatuj, zmen, rychle, dorovnej }: {
   dok: Dokument; efekt: JmenoEfektu; setEfekt: (e: JmenoEfektu) => void; zapamatuj: () => void; zmen: Zmen;
 } & Tahani) {
+  // přehled všech efektů, nebo nastavení jednoho
+  const [detail, setDetail] = useState(false);
   const e = dok.efekty;
   const nastav = <K extends JmenoEfektu>(k: K, uprav: (x: Efekty[K]) => void) => zmen((d) => uprav(d.efekty[k]));
   const tahni = { zacni: () => { zapamatuj(); rychle.current = true; }, skonci: dorovnej };
   const zap = e[efekt].zap;
+  const zapnutych = EFEKTY.filter((x) => e[x.id].zap).length;
 
-  function tukni(k: JmenoEfektu) {
-    zapamatuj();
-    if (k !== efekt) {
-      setEfekt(k);
-      if (!e[k].zap) nastav(k, (x) => { x.zap = true; });
-    } else nastav(k, (x) => { x.zap = !x.zap; });
+  function otevri(k: JmenoEfektu) {
+    setEfekt(k);
+    setDetail(true);
+    if (!e[k].zap) { zapamatuj(); nastav(k, (x) => { x.zap = true; }); }
+  }
+
+  if (!detail) {
+    return (
+      <Panel popis="Efekty" hlava={<>
+        <Nazev>Efekty</Nazev>
+        {zapnutych > 0 && <span className="obal-pocet">Zapnuto: {zapnutych}</span>}
+      </>}>
+        <div className="obal-efekty">
+          {EFEKTY.map((x) => (
+            <button key={x.id} className={e[x.id].zap ? "zap" : ""} onClick={() => otevri(x.id)}
+              aria-label={`${x.popis}${e[x.id].zap ? ", zapnuto" : ""}`}>
+              <i style={{ background: x.nahled }} />
+              <span>{x.popis}</span>
+            </button>
+          ))}
+        </div>
+      </Panel>
+    );
   }
 
   return (
-    <>
-      <div className="obal-efekty">
-        {EFEKTY.map((x) => (
-          <button key={x.id} className={`${x.id === efekt ? "ted" : ""}${e[x.id].zap ? " zap" : ""}`} onClick={() => tukni(x.id)}
-            aria-pressed={e[x.id].zap}>
-            <i style={{ background: x.nahled }} />
-            {x.popis}
-          </button>
-        ))}
-      </div>
-      <div className="obal-radek obal-radek-hlava">
-        <span className="obal-popisek obal-popisek-velky">{POPIS_EFEKTU[efekt]}</span>
-        <Prepinac popis={zap ? "Zapnuto" : "Vypnuto"} zap={zap} zmena={(z) => { zapamatuj(); nastav(efekt, (x) => { x.zap = z; }); }} />
-      </div>
+    <Panel popis={POPIS_EFEKTU[efekt]} hlava={<>
+      <Nazev zpet={{ popis: "Zpět na všechny efekty", akce: () => setDetail(false) }}>{POPIS_EFEKTU[efekt]}</Nazev>
+      <Prepinac skryty popis={`${POPIS_EFEKTU[efekt]} zapnuto`} zap={zap} zmena={(z) => { zapamatuj(); nastav(efekt, (x) => { x.zap = z; }); }} />
+    </>}>
       <div className={zap ? "" : "obal-vypnute"}>
         {efekt === "duo" && <>
           <Barvy popis="Stíny" barvy={STINY} hodnota={e.duo.stin} zacni={zapamatuj} zmena={(b) => nastav("duo", (x) => { x.stin = b; x.zap = true; })} />
@@ -904,7 +1007,7 @@ function PanelEfekty({ dok, efekt, setEfekt, zapamatuj, zmen, rychle, dorovnej }
         </>}
         {efekt === "rastr" && <>
           <Posuvnik popis="Síla" hodnota={e.rastr.sila} min={0} max={100} {...tahni} zmena={(n) => nastav("rastr", (x) => { x.sila = n; })} />
-          <Posuvnik popis="Tečky" hodnota={e.rastr.velikost} min={5} max={40} {...tahni} zmena={(n) => nastav("rastr", (x) => { x.velikost = n; })} />
+          <Posuvnik popis="Velikost teček" hodnota={e.rastr.velikost} min={5} max={40} {...tahni} zmena={(n) => nastav("rastr", (x) => { x.velikost = n; })} />
           <p className="obal-rada">S duotonem se tiskne v jeho dvou barvách.</p>
         </>}
         {efekt === "zrno" && (
@@ -913,26 +1016,24 @@ function PanelEfekty({ dok, efekt, setEfekt, zapamatuj, zmen, rychle, dorovnej }
         {efekt === "unik" && <>
           <Barvy popis="Barva" barvy={UNIKY} hodnota={e.unik.barva} zacni={zapamatuj} zmena={(b) => nastav("unik", (x) => { x.barva = b; x.zap = true; })} />
           <Posuvnik popis="Síla" hodnota={e.unik.sila} min={0} max={100} {...tahni} zmena={(n) => nastav("unik", (x) => { x.sila = n; })} />
-          <Posuvnik popis="Odkud" hodnota={e.unik.uhel} min={0} max={360} {...tahni} zmena={(n) => nastav("unik", (x) => { x.uhel = n; })} />
+          <Posuvnik popis="Odkud svítí" hodnota={e.unik.uhel} min={0} max={360} jednotka="°" {...tahni} zmena={(n) => nastav("unik", (x) => { x.uhel = n; })} />
         </>}
         {efekt === "glitch" && <>
           <Posuvnik popis="Síla" hodnota={e.glitch.sila} min={0} max={100} {...tahni} zmena={(n) => nastav("glitch", (x) => { x.sila = n; })} />
-          <div className="obal-tlacitka">
-            <button onClick={() => { zapamatuj(); nastav("glitch", (x) => { x.seminko = Math.floor(Math.random() * 1e6); x.zap = true; }); }}>Rozbít jinak</button>
-          </div>
+          <Nastroje polozky={[["nahodne", "Rozbít jinak", () => { zapamatuj(); nastav("glitch", (x) => { x.seminko = Math.floor(Math.random() * 1e6); x.zap = true; }); }]]} />
         </>}
         {efekt === "vhs" && (
           <Posuvnik popis="Síla" hodnota={e.vhs.sila} min={0} max={100} {...tahni} zmena={(n) => nastav("vhs", (x) => { x.sila = n; })} />
         )}
         {efekt === "opotrebeni" && <>
           <Posuvnik popis="Síla" hodnota={e.opotrebeni.sila} min={0} max={100} {...tahni} zmena={(n) => nastav("opotrebeni", (x) => { x.sila = n; })} />
-          <div className="obal-tlacitka">
+          <div className="obal-radek">
             <Prepinac popis="Kruh od desky" zap={e.opotrebeni.kruh} zmena={(z) => { zapamatuj(); nastav("opotrebeni", (x) => { x.kruh = z; x.zap = true; }); }} />
-            <button onClick={() => { zapamatuj(); nastav("opotrebeni", (x) => { x.seminko = Math.floor(Math.random() * 1e6); x.zap = true; }); }}>Odřít jinak</button>
           </div>
+          <Nastroje polozky={[["nahodne", "Odřít jinak", () => { zapamatuj(); nastav("opotrebeni", (x) => { x.seminko = Math.floor(Math.random() * 1e6); x.zap = true; }); }]]} />
         </>}
       </div>
-    </>
+    </Panel>
   );
 }
 
@@ -948,14 +1049,6 @@ function VelikostANatoceni({ v, zapamatuj, zmenVrstvu }: { v: Posuvna; zapamatuj
       <Posuvnik popis="Natočení" hodnota={Math.round(v.rot)} min={-180} max={180} vychozi={0} jednotka="°" zacni={zapamatuj}
         zmena={(n) => zmenVrstvu(v.id, (x) => { x.rot = n; })} />
     </>
-  );
-}
-
-function Akce({ polozky }: { polozky: [string, () => void][] }) {
-  return (
-    <div className="obal-akce-radek">
-      {polozky.map(([popis, akce]) => <button key={popis} onClick={akce}>{popis}</button>)}
-    </div>
   );
 }
 
@@ -980,72 +1073,55 @@ function PanelText({ v, pridej, pis, kopie, smaz, zapamatuj, zmenVrstvu }: {
 
   if (!v) {
     return (
-      <>
-        <button className="obal-velke obal-pridat" onClick={pridej}>+ Přidat text</button>
+      <Panel popis="Text" hlava={<Nazev>Text</Nazev>}>
+        <button className="obal-velke obal-pridat" onClick={pridej}><Ikona i="plus" />Přidat text</button>
         <p className="obal-rada">Na text na obalu ťukni a půjde upravit. Hotové nápisy (LIVE, Vol. 2, feat.…) najdeš v Nálepkách.</p>
-      </>
+      </Panel>
     );
   }
   const nastav = (uprav: (x: TextVrstva) => void) => zmenVrstvu<TextVrstva>(v.id, uprav);
   const ukazka = (v.verzalky ? v.text.toLocaleUpperCase("cs") : v.text).split("\n")[0].trim().slice(0, 12) || "Kapela";
-  const ted = pismo(v.pismo);
   return (
-    <>
-      <Akce polozky={[["Přepsat text", () => pis(v.id)], ["+ Další text", pridej], ["Kopie", kopie], ["Smazat", smaz]]} />
-      <div className="obal-zalozky obal-zalozky-pevne" role="tablist" aria-label="Úpravy textu">
-        {([["pismo", "Písmo"], ["barva", "Barva a styl"], ["rozlozeni", "Rozložení"]] as const).map(([id, popis]) => (
-          <button key={id} role="tab" aria-selected={zalozka === id} className={zalozka === id ? "ted" : ""} onClick={() => setZalozka(id)}>{popis}</button>
-        ))}
-      </div>
-
-      {zalozka === "pismo" && (
-        <div role="tabpanel" aria-label="Písmo">
-          <p className="obal-rada obal-rada-hned">Teď: <b>{ted.zanr}</b>. Vyber podle žánru, ukázka je tvůj text.</p>
-          {SKUPINY_PISEM.map(([skupina]) => (
-            <section key={skupina} className="obal-pisma-skupina" aria-label={skupina}>
-              <h3>{skupina}</h3>
-              <div className="obal-pisma">
-                {PISMA.filter((p) => p.skupina === skupina).map((p) => (
-                  <button key={p.klic} ref={p.klic === v.pismo ? vybrane : undefined} className={p.klic === v.pismo ? "ted" : ""}
-                    aria-pressed={p.klic === v.pismo} aria-label={`Písmo ${p.zanr}`}
-                    onClick={() => { zapamatuj(); nastav((x) => { x.pismo = p.klic; }); }}>
-                    <b style={{ fontFamily: `"${p.rodina}", "Nadpisy", sans-serif`, fontWeight: p.vaha, fontStyle: p.styl }} aria-hidden>{ukazka}</b>
-                    <small aria-hidden>{p.zanr}</small>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
-
-      {zalozka === "barva" && (
-        <div role="tabpanel" aria-label="Barva a styl">
-          <Barvy popis="Barva písma" barvy={PALETA} hodnota={v.barva} zacni={zapamatuj} zmena={(b) => nastav((x) => { x.barva = b; })} />
-          <div className="obal-skupina" role="group" aria-label="Styl">
-            <span className="obal-nad">Styl</span>
-            <Cipy moznosti={STYLY} hodnota={v.styl} zmena={(s) => { zapamatuj(); nastav((x) => { x.styl = s; }); }} />
+    <Panel popis="Úpravy textu" hlava={<>
+      <Zalozky popis="Úpravy textu" hodnota={zalozka} zmena={setZalozka}
+        moznosti={[["pismo", "Písmo"], ["barva", "Barva"], ["rozlozeni", "Rozložení"]] as const} />
+      <IkonyAkci polozky={[["prepsat", "Přepsat text", () => pis(v.id)], ["kopie", "Kopie textu", kopie], ["plus", "Další text", pridej], ["smazat", "Smazat text", smaz]]} />
+    </>}>
+      {zalozka === "pismo" && SKUPINY_PISEM.map(([skupina]) => (
+        <section key={skupina} className="obal-pisma-skupina" aria-label={skupina}>
+          <h3 className="obal-nad">{skupina}</h3>
+          <div className="obal-pisma">
+            {PISMA.filter((p) => p.skupina === skupina).map((p) => (
+              <button key={p.klic} ref={p.klic === v.pismo ? vybrane : undefined} className={p.klic === v.pismo ? "ted" : ""}
+                aria-pressed={p.klic === v.pismo} aria-label={`Písmo ${p.zanr}`}
+                onClick={() => { zapamatuj(); nastav((x) => { x.pismo = p.klic; }); }}>
+                <b style={{ fontFamily: `"${p.rodina}", "Nadpisy", sans-serif`, fontWeight: p.vaha, fontStyle: p.styl }} aria-hidden>{ukazka}</b>
+                <small aria-hidden>{p.zanr}</small>
+              </button>
+            ))}
           </div>
-          {(v.styl === "pozadi" || v.styl === "stin") && (
-            <Barvy popis={v.styl === "pozadi" ? "Barva pozadí" : "Barva stínu"} barvy={PALETA} hodnota={v.barva2} zacni={zapamatuj}
-              zmena={(b) => nastav((x) => { x.barva2 = b; })} />
-          )}
-        </div>
-      )}
+        </section>
+      ))}
 
-      {zalozka === "rozlozeni" && (
-        <div role="tabpanel" aria-label="Rozložení">
-          <VelikostANatoceni v={v} zapamatuj={zapamatuj} zmenVrstvu={zmenVrstvu} />
-          <Posuvnik popis="Proklad" hodnota={v.proklad} min={-10} max={80} vychozi={0} zacni={zapamatuj} zmena={(n) => nastav((x) => { x.proklad = n; })} />
-          <div className="obal-skupina" role="group" aria-label="Zarovnání řádků">
-            <span className="obal-nad">Zarovnání řádků</span>
-            <Cipy moznosti={[["left", "Vlevo"], ["center", "Na střed"], ["right", "Vpravo"]]} hodnota={v.zarovnani}
-              zmena={(z) => { zapamatuj(); nastav((x) => { x.zarovnani = z; }); }} />
-          </div>
+      {zalozka === "barva" && <>
+        <Barvy popis="Barva písma" barvy={PALETA} hodnota={v.barva} zacni={zapamatuj} zmena={(b) => nastav((x) => { x.barva = b; })} />
+        <Segmenty popis="Styl" moznosti={STYLY} hodnota={v.styl} zmena={(s) => { zapamatuj(); nastav((x) => { x.styl = s; }); }} />
+        {(v.styl === "pozadi" || v.styl === "stin") && (
+          <Barvy popis={v.styl === "pozadi" ? "Barva pozadí" : "Barva stínu"} barvy={PALETA} hodnota={v.barva2} zacni={zapamatuj}
+            zmena={(b) => nastav((x) => { x.barva2 = b; })} />
+        )}
+      </>}
+
+      {zalozka === "rozlozeni" && <>
+        <VelikostANatoceni v={v} zapamatuj={zapamatuj} zmenVrstvu={zmenVrstvu} />
+        <Posuvnik popis="Proklad písmen" hodnota={v.proklad} min={-10} max={80} vychozi={0} zacni={zapamatuj} zmena={(n) => nastav((x) => { x.proklad = n; })} />
+        <Segmenty popis="Zarovnání řádků" moznosti={[["left", "Vlevo"], ["center", "Na střed"], ["right", "Vpravo"]]} hodnota={v.zarovnani}
+          zmena={(z) => { zapamatuj(); nastav((x) => { x.zarovnani = z; }); }} />
+        <div className="obal-radek">
           <Prepinac popis="Všechno VELKÝMI písmeny" zap={v.verzalky} zmena={(z) => { zapamatuj(); nastav((x) => { x.verzalky = z; }); }} />
         </div>
-      )}
-    </>
+      </>}
+    </Panel>
   );
 }
 
@@ -1064,37 +1140,40 @@ function NahledNalepky({ n }: { n: Nalepka }) {
   return <canvas ref={c} aria-hidden />;
 }
 
-function PanelNalepky({ v, zalozka, setZalozka, pridej, napis, kopie, navrch, smaz, zapamatuj, zmenVrstvu }: {
+function PanelNalepky({ v, zalozka, setZalozka, pridej, napis, kopie, navrch, smaz, odznac, zapamatuj, zmenVrstvu }: {
   v: NalepkaVrstva | null; zalozka: "alba" | "kresby" | "napisy"; setZalozka: (z: "alba" | "kresby" | "napisy") => void;
   pridej: (n: Nalepka) => void; napis: (n: typeof NAPISY[number]) => void;
-  kopie: () => void; navrch: () => void; smaz: () => void; zapamatuj: () => void; zmenVrstvu: ZmenVrstvu;
+  kopie: () => void; navrch: () => void; smaz: () => void; odznac: () => void; zapamatuj: () => void; zmenVrstvu: ZmenVrstvu;
 }) {
   useEffect(() => { for (const n of NAPISY) nactiPismo(n.pismo); }, []);
   const vzor = v && [...NALEPKY_ALB, ...KRESBY_NALEPKY].find((n) => n.co === v.co);
+
+  if (v && vzor) {
+    return (
+      <Panel popis={`Vybraná nálepka ${vzor.nazev}`} hlava={<>
+        <Nazev zpet={{ popis: "Zpět na všechny nálepky", akce: odznac }}>{vzor.nazev}</Nazev>
+        <IkonyAkci polozky={[["kopie", "Kopie nálepky", kopie], ["navrch", "Dát navrch", navrch], ["smazat", "Smazat nálepku", smaz]]} />
+      </>}>
+        {vzor.barva && (
+          <Barvy popis="Barva" barvy={PALETA} hodnota={v.barva ?? vzor.barva} zacni={zapamatuj}
+            zmena={(b) => zmenVrstvu<NalepkaVrstva>(v.id, (x) => { x.barva = b; })} />
+        )}
+        <VelikostANatoceni v={v} zapamatuj={zapamatuj} zmenVrstvu={zmenVrstvu} />
+      </Panel>
+    );
+  }
+
   return (
-    <>
-      {v && vzor && (
-        <div className="obal-vybrana" role="group" aria-label={`Vybraná nálepka ${vzor.nazev}`}>
-          <Akce polozky={[["Kopie", kopie], ["Dát navrch", navrch], ["Smazat", smaz]]} />
-          {vzor.barva && (
-            <Barvy popis="Barva" barvy={PALETA} hodnota={v.barva ?? vzor.barva} zacni={zapamatuj}
-              zmena={(b) => zmenVrstvu<NalepkaVrstva>(v.id, (x) => { x.barva = b; })} />
-          )}
-          <VelikostANatoceni v={v} zapamatuj={zapamatuj} zmenVrstvu={zmenVrstvu} />
-          <h3 className="obal-nad obal-dalsi">Přidat další</h3>
-        </div>
-      )}
-      <div className="obal-zalozky" role="tablist" aria-label="Druh nálepek">
-        {([["alba", "Nálepky alb"], ["kresby", "Kresby"], ["napisy", "Nápisy"]] as const).map(([id, popis]) => (
-          <button key={id} role="tab" aria-selected={zalozka === id} className={zalozka === id ? "ted" : ""} onClick={() => setZalozka(id)}>{popis}</button>
-        ))}
-      </div>
+    <Panel popis="Nálepky" hlava={
+      <Zalozky popis="Druh nálepek" hodnota={zalozka} zmena={setZalozka}
+        moznosti={[["alba", "Nálepky alb"], ["kresby", "Kresby"], ["napisy", "Nápisy"]] as const} />
+    }>
       {zalozka === "napisy" ? (
         <div className="obal-mriz obal-mriz-napisy">
           {NAPISY.map((n) => {
             const p = pismo(n.pismo);
             return (
-              <button key={n.text} onClick={() => napis(n)}>
+              <button key={n.text} onClick={() => napis(n)} aria-label={`Přidat nápis ${n.text}`}>
                 <b style={{ fontFamily: `"${p.rodina}", "Nadpisy", sans-serif`, fontWeight: p.vaha, fontStyle: p.styl, letterSpacing: `${(n.proklad ?? 0) / 100}em` }}>{n.text}</b>
               </button>
             );
@@ -1103,13 +1182,13 @@ function PanelNalepky({ v, zalozka, setZalozka, pridej, napis, kopie, navrch, sm
       ) : (
         <div className="obal-mriz">
           {(zalozka === "alba" ? NALEPKY_ALB : KRESBY_NALEPKY).map((n) => (
-            <button key={n.co} onClick={() => pridej(n)} aria-label={`Přidat: ${n.nazev}`}>
+            <button key={n.co} onClick={() => pridej(n)} aria-label={`Přidat: ${n.nazev}`} title={n.nazev}>
               <NahledNalepky n={n} />
             </button>
           ))}
         </div>
       )}
-    </>
+    </Panel>
   );
 }
 
@@ -1118,15 +1197,13 @@ function PanelStetec({ stetec, setStetec }: {
   setStetec: (s: { barva: string; sirka: number; druh: Stetec }) => void;
 }) {
   return (
-    <>
-      <div className="obal-radek">
-        <span className="obal-popisek">Štětec</span>
-        <Cipy moznosti={[["fix", "Fix"], ["sprej", "Sprej"], ["neon", "Neon"]]} hodnota={stetec.druh}
-          zmena={(druh) => setStetec({ ...stetec, druh })} />
-      </div>
+    <Panel popis="Štětec" hlava={<>
+      <Zalozky popis="Druh štětce" hodnota={stetec.druh} zmena={(druh) => setStetec({ ...stetec, druh })}
+        moznosti={[["fix", "Fix"], ["sprej", "Sprej"], ["neon", "Neon"]] as const} />
+      <span className="obal-pocet">Kresli prstem na obal</span>
+    </>}>
       <Barvy popis="Barva" barvy={PALETA} hodnota={stetec.barva} zacni={() => {}} zmena={(barva) => setStetec({ ...stetec, barva })} />
       <Posuvnik popis="Tloušťka" hodnota={stetec.sirka} min={3} max={80} zacni={() => {}} zmena={(sirka) => setStetec({ ...stetec, sirka })} />
-      <p className="obal-rada">Kresli prstem přímo na obal. Šipka nahoře vrátí poslední tah.</p>
-    </>
+    </Panel>
   );
 }
