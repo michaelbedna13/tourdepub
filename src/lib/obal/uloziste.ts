@@ -1,25 +1,27 @@
-// Rozpracovaný obal přežije zavření appky: dokument leží v localStorage,
-// fotka (moc velká na localStorage) v IndexedDB.
-import { opravDokument, type Dokument } from "./dokument";
+// Obal přežije zavření appky: výřez leží v localStorage, fotka (moc velká
+// na localStorage) v IndexedDB.
+import type { Orez } from "./vystupy";
 
-const KLIC = "tourdepub-obal";
+const KLIC = "tourdepub-obal-orez";
 const DB = "tourdepub-obal";
 
-export function nactiDokument(): Dokument | null {
+export function nactiOrez(): Orez | null {
   try {
-    const s = localStorage.getItem(KLIC);
-    return s ? opravDokument(JSON.parse(s)) : null;
+    // dokument ze staršího editoru obalu už nikdo nepotřebuje
+    localStorage.removeItem("tourdepub-obal");
+    const o = JSON.parse(localStorage.getItem(KLIC) ?? "null") as Orez | null;
+    return o && [o.x, o.y, o.zoom].every((n) => typeof n === "number" && isFinite(n)) ? o : null;
   } catch {
     return null;
   }
 }
 
-export function ulozDokument(d: Dokument | null) {
+export function ulozOrez(o: Orez | null) {
   try {
-    if (d) localStorage.setItem(KLIC, JSON.stringify(d));
+    if (o) localStorage.setItem(KLIC, JSON.stringify(o));
     else localStorage.removeItem(KLIC);
   } catch {
-    // plné nebo zakázané úložiště: obal jen nepřežije zavření
+    // plné nebo zakázané úložiště: výřez jen nepřežije zavření
   }
 }
 
@@ -57,13 +59,12 @@ export async function ulozFotku(b: Blob | null) {
   try {
     await transakce<unknown>("readwrite", (s) => (b ? s.put(b, "fotka") : s.delete("fotka")) as IDBRequest<unknown>);
   } catch {
-    // viz ulozDokument
+    // viz ulozOrez
   }
 }
 
 /** Fotka z telefonu bývá 12 Mpx a víc. Na obal stačí 2048 px na kratší
- *  straně (uložený obrázek má 1440 px i s přiblížením na dvojnásobek), a menší
- *  fotka se rychleji kreslí i ukládá. Orientaci z EXIFu prohlížeč u <img>
+ *  straně (výstupy mají 1600 px), a menší fotka se rychleji kreslí i ukládá. Orientaci z EXIFu prohlížeč u <img>
  *  použije sám. */
 export async function zmensiFotku(soubor: Blob): Promise<Blob> {
   const url = URL.createObjectURL(soubor);

@@ -1,195 +1,82 @@
-/* Editor obalu placky (obrazovky/Obal.tsx). Načítá se až s editorem.
-
-   Rozvržení podle mobilních fotoeditorů: nahoře tenká lišta, uprostřed
-   tmavá plocha s obalem, dole panel nástroje s pevnou výškou a pod ním
-   lišta nástrojů. Panel se při přepínání nemění, takže obal neposkakuje. */
+/* Obal placky (obrazovky/Obal.tsx). Načítá se až s obrazovkou. */
 
 /* Vrch: v appce z plochy kreslí iOS 26 přes horní pruh systémové rozostření
    (viz „horní hrana v appce z plochy“ v app.css) a lišta v něm byla
-   rozmazaná a na tlačítka nešlo ťuknout. Editor proto začíná až pod ním,
-   stejně jako zbytek appky. V prohlížeči je --rozostreni nula. */
+   rozmazaná a na tlačítka nešlo ťuknout. Obrazovka proto začíná až pod
+   ním, stejně jako zbytek appky. V prohlížeči je --rozostreni nula. */
 .obal{--nahore:max(env(safe-area-inset-top),var(--rozostreni));
   --plocha:#1F1F19;
-  --panel-vyska:clamp(204px,32dvh,292px);
-  --okraj-panelu:16px;
   position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--plocha);
-  padding-top:var(--nahore);overflow:hidden}
+  padding-top:var(--nahore);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .obal svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.obal h1,.obal h2{font-family:var(--pismo);text-transform:none;letter-spacing:0;line-height:1.3}
 
 /* ---------- horní lišta ---------- */
 .obal-lista{position:relative;flex:none;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 4px}
-.obal h1,.obal h2,.obal h3{font-family:var(--pismo);text-transform:none;letter-spacing:0;line-height:1.3}
 .obal-nadpis{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:15px;font-weight:700;white-space:nowrap;pointer-events:none}
-.obal-kroky{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:2px}
 .obal-ikona{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--text)}
-.obal-ikona:disabled{color:var(--text-3);opacity:.45}
-.obal-ikona svg{width:23px;height:23px}
-.obal-odejit svg{width:24px;height:24px}
-.obal-tise{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 8px 0 2px;font-size:15px;color:var(--text)}
-.obal-hotovo{height:34px;padding:0 16px;border-radius:var(--pilulka);background:var(--text);color:var(--podklad);font-weight:700;font-size:14px}
-.obal-hotovo:disabled{opacity:.3}
+.obal-ikona svg{width:24px;height:24px}
+.obal-tise{min-height:44px;padding:0 10px;font-size:15px;color:var(--text)}
+.obal-potvrdit{height:34px;padding:0 16px;border-radius:var(--pilulka);background:var(--text);color:var(--podklad);font-weight:700;font-size:14px}
 
-/* ---------- plocha s obalem ---------- */
-.obal-plocha{flex:1;min-height:0;display:grid;place-items:center;container-type:size;padding:0}
-.obal-scena{position:relative;width:min(100cqw - 32px,100cqh - 32px,620px);aspect-ratio:1;
-  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-  background:var(--vrstva);box-shadow:0 2px 4px rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.4)}
-.obal-scena.kresli{cursor:crosshair}
-.obal-platno{display:block;width:100%;height:100%}
+/* ---------- prázdná obrazovka ---------- */
+.obal-uvod{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:24px 28px calc(env(safe-area-inset-bottom) + 56px);max-width:440px;margin:0 auto}
+.obal-uvod h1{margin:30px 0 10px;font-size:24px;font-weight:700}
+.obal-uvod p{margin:0 0 28px;font-size:15px;line-height:1.5;color:var(--text-2)}
+/* malá deska v obalu jako ilustrace */
+.obal-uvod-deska{position:relative;width:150px;height:120px}
+.obal-uvod-deska b{position:absolute;left:0;top:0;width:120px;height:120px;border-radius:3px;
+  background:linear-gradient(135deg,var(--ob3),var(--ob2));box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.obal-uvod-deska b::after{content:"";position:absolute;right:8px;bottom:8px;width:30px;height:18px;background:#000;
+  box-shadow:inset 0 0 0 1.5px #000,inset 0 0 0 2.5px #fff}
+.obal-uvod-deska i{position:absolute;right:0;top:3px;width:114px;height:114px;border-radius:50%;
+  background:radial-gradient(circle,var(--ob1) 0 17%,#0b0b0b 18% 21%,#1a1a1a 22% 30%,#0e0e0e 31% 46%,#1a1a1a 47% 49%,#0d0d0d 50%)}
 
-.obal-prazdny{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-  color:rgba(255,255,255,.85);font-size:14px;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-.obal-prazdny button{pointer-events:auto;text-shadow:none}
-.obal-velke{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;
-  background:var(--text);color:var(--podklad);font-weight:700;font-size:15px;border-radius:var(--pilulka)}
-.obal-velke svg{width:20px;height:20px;stroke-width:2}
-.obal-druhotne{background:var(--vrstva-2);color:var(--text)}
+.obal-hlavni{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;
+  border-radius:var(--pilulka);background:var(--text);color:var(--podklad);font-weight:700;font-size:16px}
+.obal-hlavni svg{width:20px;height:20px;stroke-width:2}
 
-/* výběr vrstvy: čárkovaný rámeček, vlevo nahoře smazat, vpravo dole úchyt */
-.obal-vyber{position:absolute;pointer-events:none;border:1.5px dashed rgba(255,255,255,.95);
-  box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.35)}
-.obal-vyber-smaz,.obal-vyber-uchyt{position:absolute;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
-  pointer-events:auto;background:var(--text);color:var(--podklad);box-shadow:0 2px 6px rgba(0,0,0,.4);touch-action:none}
-.obal-vyber-smaz{left:-14px;top:-14px}
-.obal-vyber-uchyt{right:-14px;bottom:-14px;cursor:nwse-resize}
-.obal-vyber svg{width:15px;height:15px;stroke-width:2.6}
-/* větší terč pro prst, než je vidět */
-.obal-vyber-smaz::before,.obal-vyber-uchyt::before{content:"";position:absolute;inset:-9px}
+/* ---------- výstupy ---------- */
+.obal-hotovo{flex:1;display:flex;flex-direction:column;padding:8px 0 calc(env(safe-area-inset-bottom) + 20px)}
+/* Na telefonu jsou oba obrázky vedle sebe v pásu, druhý vykukuje a dá se
+   na něj přejet. Na širší obrazovce jsou vedle sebe celé. */
+.obal-vystupy{display:grid;grid-auto-flow:column;grid-auto-columns:min(82vw,440px);gap:12px;
+  overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:4px 20px 8px;scrollbar-width:none;
+  overscroll-behavior-x:contain}
+.obal-vystupy::-webkit-scrollbar{display:none}
+.obal-vystup{margin:0;scroll-snap-align:start}
+.obal-vystup img{display:block;width:100%;aspect-ratio:1;border-radius:6px;background:var(--vrstva);
+  box-shadow:0 2px 4px rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.4);-webkit-touch-callout:default}
+.obal-vystup figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 0 2px;font-size:14px;font-weight:700}
+.obal-vystup figcaption button{width:40px;height:40px;margin-right:-8px;display:grid;place-items:center;border-radius:12px;color:var(--text-2)}
+.obal-vystup figcaption button:active{color:var(--text);background:var(--vrstva)}
+@media (min-width:760px){
+  .obal-vystupy{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,440px));justify-content:center;gap:24px;overflow:visible}
+}
 
-/* ---------- panel nástroje ---------- */
-.obal-panel{flex:none;height:var(--panel-vyska);display:flex;flex-direction:column;background:var(--podklad);
-  border-radius:18px 18px 0 0;box-shadow:0 -1px 0 var(--linka)}
-.obal-panel-hlava{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:0 8px 0 var(--okraj-panelu);border-bottom:1px solid var(--linka-sl)}
-.obal-panel-telo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  padding:16px var(--okraj-panelu) 18px}
-.obal-panel-hlava,.obal-panel-telo{width:100%;max-width:600px;margin:0 auto}
+.obal-akce{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:min(calc(100% - 40px),420px);margin:22px auto 0}
+.obal-akce-radek{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.obal-akce-radek button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:var(--pilulka);
+  background:var(--vrstva-2);font-weight:700;font-size:14.5px;white-space:nowrap}
+.obal-akce-radek svg{width:19px;height:19px}
+.obal-rada{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--text-3);text-align:center}
 
-.obal-nazev{display:flex;align-items:center;min-width:0}
-.obal-nazev h2{margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.obal-nazev-zpet{width:36px;height:44px;margin-left:-10px;display:grid;place-items:center;color:var(--text)}
-.obal-pocet{font-size:13px;color:var(--text-3);white-space:nowrap;padding-right:8px}
-.obal-text-akce{min-height:44px;padding:0 8px;font-size:14px;font-weight:700;color:var(--ob2)}
-.obal-text-akce:disabled{color:var(--text-3);opacity:.6;font-weight:400}
+/* ---------- posunutí výřezu ---------- */
+.obal-vyrez{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--plocha);padding-top:var(--nahore)}
+.obal-vyrez-plocha{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+.obal-vyrez-plocha canvas{position:absolute;inset:0;width:100%;height:100%}
+.obal-vyrez-dole{flex:none;width:min(100%,520px);margin:0 auto;padding:8px 20px calc(env(safe-area-inset-bottom) + 12px);text-align:center}
+.obal-na-stred{font-size:14px;color:var(--text-2)}
 
-.obal-ikony-akci{display:flex;flex:none}
-.obal-ikony-akci button{width:clamp(34px,9.6vw,42px);height:44px;display:grid;place-items:center;color:var(--text-2);border-radius:10px}
-.obal-ikony-akci button:active{color:var(--text);background:var(--vrstva)}
-
-/* záložky v hlavičce panelu: text, vybraná má čárku pod sebou */
-.obal-zalozky{display:flex;align-self:stretch;gap:clamp(12px,4vw,20px);min-width:0}
-.obal-zalozky button{position:relative;font-size:14px;color:var(--text-3);white-space:nowrap}
-.obal-zalozky button.ted{color:var(--text);font-weight:700}
-.obal-zalozky button.ted::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:var(--text)}
-
-/* ---------- ovládání ---------- */
-.obal-skupina{margin-bottom:20px}
-.obal .obal-nad{display:block;margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3)}
-.obal-rada{margin:4px 0 0;font-size:12.5px;color:var(--text-3);line-height:1.45}
-.obal-radek{margin:-4px 0 14px}
-.obal-vypnute{opacity:.4}
-
-/* posuvník: název vlevo, hodnota vpravo, pod nimi tenká dráha */
-.obal-posuvnik{display:block;margin-bottom:12px;-webkit-user-select:none;user-select:none}
-.obal-posuvnik-hlava{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--text)}
-.obal-posuvnik output{font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
-.obal-posuvnik output.zmeneno{color:var(--text)}
-.obal-posuvnik input{display:block;width:100%;height:32px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:pan-y}
-.obal-posuvnik input::-webkit-slider-runnable-track{height:3px;border-radius:2px;
-  background:linear-gradient(90deg,var(--vrstva-2) var(--od),var(--text) var(--od) var(--do),var(--vrstva-2) var(--do))}
-.obal-posuvnik input::-moz-range-track{height:3px;border-radius:2px;
-  background:linear-gradient(90deg,var(--vrstva-2) var(--od),var(--text) var(--od) var(--do),var(--vrstva-2) var(--do))}
-.obal-posuvnik input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8.5px;border-radius:50%;
+.obal-posuvnik{display:flex;align-items:center;gap:14px;font-size:14px;text-align:left}
+.obal-posuvnik span{flex:none}
+.obal-posuvnik input{flex:1;min-width:0;height:36px;margin:0;background:none;-webkit-appearance:none;appearance:none}
+.obal-posuvnik input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--vrstva-2)}
+.obal-posuvnik input::-moz-range-track{height:3px;border-radius:2px;background:var(--vrstva-2)}
+.obal-posuvnik input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9.5px;border-radius:50%;
   background:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.45)}
-.obal-posuvnik input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--text)}
-
-.obal-barvy{display:flex;flex-wrap:wrap;gap:9px;padding:3px;margin:-3px}
-.obal-barvy>*{flex:none;position:relative;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
-.obal-barvy .ted{outline:2px solid var(--text);outline-offset:2.5px}
-.obal-duha{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center;cursor:pointer}
-.obal-duha i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #fff}
-.obal-duha input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
-
-.obal-segmenty{display:flex;padding:3px;border-radius:11px;background:var(--plocha)}
-.obal-segmenty button{flex:1;min-width:0;height:36px;border-radius:8px;font-size:13.5px;color:var(--text-2);white-space:nowrap}
-.obal-segmenty button.ted{background:var(--vrstva-2);color:var(--text);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.3)}
-
-.obal-prepinac{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:14px;color:var(--text)}
-.obal-prepinac i{position:relative;flex:none;width:44px;height:26px;border-radius:13px;background:var(--vrstva-2);transition:background .2s}
-.obal-prepinac i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--text);
-  box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s var(--krok)}
-.obal-prepinac.zap i{background:var(--ob1)}
-.obal-prepinac.zap i::after{transform:translateX(18px)}
-.obal-panel-hlava .obal-prepinac{padding-right:8px}
-
-/* nástroje s ikonou a popiskem (Jiná fotka, Otočit…) */
-.obal-nastroje{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:18px}
-.obal-nastroje button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;height:64px;
-  border-radius:12px;background:var(--vrstva);font-size:12px;color:var(--text-2)}
-.obal-nastroje button:active{background:var(--vrstva-2);color:var(--text)}
-.obal-nastroje span{max-width:100%;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-.obal-pridat{display:flex;width:100%;margin:0 0 14px}
-
-/* efekty: dlaždice se vzorkem, zapnutý má tečku */
-.obal-efekty{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px}
-.obal-efekty button{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text-2);text-align:center}
-.obal-efekty i{position:relative;display:block;aspect-ratio:1;border-radius:12px}
-.obal-efekty span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.obal-efekty .zap{color:var(--text);font-weight:700}
-.obal-efekty .zap i{outline:2px solid var(--text);outline-offset:2px}
-.obal-efekty .zap i::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;
-  background:var(--ob1);box-shadow:0 0 0 2px rgba(0,0,0,.4)}
-
-/* písma po žánrech ve třech sloupcích */
-.obal-pisma-skupina+.obal-pisma-skupina{margin-top:20px}
-.obal-pisma{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.obal-pisma button{min-width:0;height:64px;border-radius:12px;background:var(--vrstva);padding:6px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
-.obal-pisma b{display:block;max-width:100%;font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
-.obal-pisma small{font-size:11px;color:var(--text-3);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.obal-pisma .ted{background:var(--text)}
-.obal-pisma .ted b{color:var(--podklad)}
-.obal-pisma .ted small{color:rgba(43,43,35,.7)}
-
-/* nálepky */
-.obal-mriz{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.obal-mriz button{aspect-ratio:1;border-radius:12px;background:var(--vrstva);display:grid;place-items:center;overflow:hidden}
-.obal-mriz button:active{background:var(--vrstva-2)}
-.obal-mriz canvas{width:82%;height:82%}
-.obal-mriz-napisy{grid-template-columns:repeat(2,1fr)}
-.obal-mriz-napisy button{aspect-ratio:auto;height:60px;padding:0 10px}
-.obal-mriz-napisy b{font-size:21px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-
-/* ---------- lišta nástrojů ---------- */
-.obal-dok{flex:none;display:flex;justify-content:space-around;background:var(--podklad);
-  border-top:1px solid var(--linka-sl);padding:6px 4px calc(env(safe-area-inset-bottom) + 4px)}
-.obal-dok button{display:flex;flex-direction:column;align-items:center;gap:4px;width:58px;padding:5px 0 3px;font-size:10.5px;
-  letter-spacing:.01em;color:var(--text-3);transition:color .15s}
-.obal-dok button.ted{color:var(--text);font-weight:700}
-.obal-dok svg{width:24px;height:24px}
-
-/* ---------- psaní textu přes celou obrazovku ---------- */
-.obal-psani{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:var(--nahore) 20px 0;
-  background:rgba(20,20,16,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.obal-psani-lista{flex:none;height:48px;display:flex;align-items:center;justify-content:space-between}
-.obal-psani textarea{width:100%;min-height:34vh;margin-top:4vh;resize:none;border:0;outline:0;background:none;text-align:center;
-  line-height:1.15;caret-color:var(--text)}
-.obal-psani textarea::placeholder{color:rgba(242,231,207,.3)}
-.obal-psani p{margin:8px 0 0;text-align:center;font-size:var(--t-drobne);color:var(--text-3)}
+.obal-posuvnik input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--text)}
 
 .obal-pracuju{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.45)}
 .obal-pracuju span{padding:12px 20px;border-radius:var(--pilulka);background:var(--vrstva-2);font-weight:700}
-
-/* ---------- hotový obal ---------- */
-.obal-vysledek{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;background:var(--plocha);
-  padding:var(--nahore) 0 calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto}
-.obal-vysledek .obal-lista{width:100%}
-.obal-vysledek-obr{width:min(calc(100vw - 48px),calc(100dvh - var(--nahore) - 300px),560px);aspect-ratio:1;margin:20px 0 28px;
-  box-shadow:0 2px 4px rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.45);-webkit-touch-callout:default}
-.obal-akce{display:flex;flex-direction:column;gap:8px;width:min(calc(100vw - 48px),420px)}
-.obal-akce button{height:50px;border-radius:var(--pilulka);font-weight:700;font-size:15px}
-.obal-akce .hl{background:var(--text);color:var(--podklad)}
-.obal-akce .ve{background:var(--vrstva-2)}
-.obal-vysledek .obal-rada{margin:14px 24px 0;text-align:center;max-width:420px}
-.obal-novy{margin-top:auto;padding-top:20px;font-size:14px;color:var(--text-2)}
