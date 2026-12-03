@@ -9,7 +9,7 @@ import {
 } from "../lib/obal/dokument";
 import { Kreslir, exportuj, nactiPapir, omezOrez, rozmerVrstvy, type Fotka } from "../lib/obal/kresleni";
 import { KRESBY_NALEPKY, NALEPKY_ALB, type Nalepka } from "../lib/obal/nalepky";
-import { PISMA, nactiPismo, pismo } from "../lib/obal/pisma";
+import { PISMA, SKUPINY_PISEM, nactiPismo, pismo } from "../lib/obal/pisma";
 import {
   nactiDokument, nactiFotku, nactiObrazek, ulozDokument, ulozFotku, zmensiFotku,
 } from "../lib/obal/uloziste";
@@ -29,6 +29,16 @@ const NASTROJE: { id: Nastroj; popis: string; ikona: React.ReactNode }[] = [
   { id: "nalepky", popis: "Nálepky", ikona: <><path d="M20 12V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6z" /><path d="M12 20c0-4 4-8 8-8" /></> },
   { id: "stetec", popis: "Štětec", ikona: <path d="M4 20c4 0 5-3 5-5l9-11 2 2-11 9c-2 0-5 1-5 5z" /> },
 ];
+
+/** Jména barev pro čtečku obrazovky: „Barva #E5331F“ nikomu nic neřekne. */
+const JMENA_BAREV: Record<string, string> = {
+  "#F2E7CF": "krémová", "#FFFFFF": "bílá", "#111111": "černá", "#E5331F": "červená", "#F9A204": "žlutá",
+  "#FF4FA0": "růžová", "#2F6BFF": "modrá", "#45B877": "zelená", "#1C1245": "půlnoční fialová",
+  "#0B2E33": "tmavě petrolejová", "#3A0D0D": "tmavě vínová", "#0C2A5B": "námořnická modrá", "#2B2B23": "hospodská tma",
+  "#F2552A": "oranžová", "#7FF0D0": "mátová", "#FF8A3C": "západ slunce", "#FF3D2E": "rudá", "#FFC94A": "medová",
+  "#8A5CFF": "fialová",
+};
+const jmenoBarvy = (b: string) => JMENA_BAREV[b.toUpperCase()] ?? `vlastní ${b}`;
 
 const PALETA = ["#F2E7CF", "#FFFFFF", "#111111", "#E5331F", "#F9A204", "#FF4FA0", "#2F6BFF", "#45B877"];
 const STINY = ["#1C1245", "#0B2E33", "#111111", "#3A0D0D", "#0C2A5B", "#2B2B23"];
@@ -704,20 +714,20 @@ type Zmen = (uprav: (d: Dokument) => void) => void;
 type ZmenVrstvu = <T extends Posuvna>(id: string, uprav: (v: T) => void) => void;
 interface Tahani { rychle: React.MutableRefObject<boolean>; dorovnej: () => void }
 
-function Posuvnik({ popis, hodnota, min, max, vychozi, zmena, zacni, skonci }: {
+function Posuvnik({ popis, hodnota, min, max, vychozi, zmena, zacni, skonci, jednotka = "" }: {
   popis: string; hodnota: number; min: number; max: number; vychozi?: number;
-  zmena: (n: number) => void; zacni: () => void; skonci?: () => void;
+  zmena: (n: number) => void; zacni: () => void; skonci?: () => void; jednotka?: string;
 }) {
   const proc = ((hodnota - min) / (max - min)) * 100;
   const nula = vychozi !== undefined && min < 0 ? ((0 - min) / (max - min)) * 100 : 0;
   return (
     <label className="obal-posuvnik">
       <span onDoubleClick={() => { if (vychozi !== undefined) { zacni(); zmena(vychozi); skonci?.(); } }}>{popis}</span>
-      <input type="range" min={min} max={max} value={hodnota}
+      <input type="range" min={min} max={max} value={hodnota} aria-valuetext={`${Math.round(hodnota)}${jednotka}`}
         style={{ "--od": `${Math.min(nula, proc)}%`, "--do": `${Math.max(nula, proc)}%` } as React.CSSProperties}
         onPointerDown={zacni} onKeyDown={zacni} onPointerUp={skonci} onKeyUp={skonci} onBlur={skonci}
         onChange={(e) => zmena(Number(e.target.value))} />
-      <output>{Math.round(hodnota)}</output>
+      <output>{Math.round(hodnota)}{jednotka}</output>
     </label>
   );
 }
@@ -727,14 +737,17 @@ function Barvy({ popis, barvy, hodnota, zmena, zacni }: {
 }) {
   const vlastni = !barvy.some((b) => b.toLowerCase() === hodnota.toLowerCase());
   return (
-    <div className="obal-radek">
-      {popis && <span className="obal-popisek">{popis}</span>}
+    <div className="obal-skupina" role="group" aria-label={popis ?? "Barva"}>
+      {popis && <span className="obal-nad">{popis}</span>}
       <div className="obal-barvy">
-        {barvy.map((b) => (
-          <button key={b} className={b.toLowerCase() === hodnota.toLowerCase() ? "ted" : ""} style={{ background: b }}
-            aria-label={`Barva ${b}`} onClick={() => { zacni(); zmena(b); }} />
-        ))}
-        <label className={`obal-duha${vlastni ? " ted" : ""}`} aria-label="Vlastní barva">
+        {barvy.map((b) => {
+          const ted = b.toLowerCase() === hodnota.toLowerCase();
+          return (
+            <button key={b} className={ted ? "ted" : ""} style={{ background: b }} aria-pressed={ted}
+              aria-label={jmenoBarvy(b)} onClick={() => { zacni(); zmena(b); }} />
+          );
+        })}
+        <label className={`obal-duha${vlastni ? " ted" : ""}`} aria-label="Vybrat vlastní barvu">
           {vlastni && <i style={{ background: hodnota }} />}
           <input type="color" value={hodnota.length === 7 ? hodnota : "#ffffff"}
             onFocus={zacni} onClick={zacni} onChange={(e) => zmena(e.target.value.toUpperCase())} />
@@ -891,10 +904,34 @@ function PanelEfekty({ dok, efekt, setEfekt, zapamatuj, zmen, rychle, dorovnej }
 
 const STYLY: [StylTextu, string][] = [["plne", "Plné"], ["obrys", "Obrys"], ["pozadi", "Pozadí"], ["stin", "Stín"]];
 
+/** Velikost a natočení posuvníkem. Dvěma prsty to jde taky, ale ne jednou
+ *  rukou se škopkem v druhé, a ne každému jdou gesta. */
+function VelikostANatoceni({ v, zapamatuj, zmenVrstvu }: { v: Posuvna; zapamatuj: () => void; zmenVrstvu: ZmenVrstvu }) {
+  return (
+    <>
+      <Posuvnik popis="Velikost" hodnota={Math.round(v.mer * 100)} min={15} max={500} vychozi={100} jednotka=" %" zacni={zapamatuj}
+        zmena={(n) => zmenVrstvu(v.id, (x) => { x.mer = n / 100; })} />
+      <Posuvnik popis="Natočení" hodnota={Math.round(v.rot)} min={-180} max={180} vychozi={0} jednotka="°" zacni={zapamatuj}
+        zmena={(n) => zmenVrstvu(v.id, (x) => { x.rot = n; })} />
+    </>
+  );
+}
+
+function Akce({ polozky }: { polozky: [string, () => void][] }) {
+  return (
+    <div className="obal-akce-radek">
+      {polozky.map(([popis, akce]) => <button key={popis} onClick={akce}>{popis}</button>)}
+    </div>
+  );
+}
+
+type ZalozkaTextu = "pismo" | "barva" | "rozlozeni";
+
 function PanelText({ v, pridej, pis, kopie, smaz, zapamatuj, zmenVrstvu }: {
   v: TextVrstva | null; pridej: () => void; pis: (id: string) => void; kopie: () => void; smaz: () => void;
   zapamatuj: () => void; zmenVrstvu: ZmenVrstvu;
 }) {
+  const [zalozka, setZalozka] = useState<ZalozkaTextu>("pismo");
   // ukázky písem se stahují, až je někdo chce vidět
   const [, setNacteno] = useState(0);
   useEffect(() => {
@@ -903,53 +940,77 @@ function PanelText({ v, pridej, pis, kopie, smaz, zapamatuj, zmenVrstvu }: {
     return () => { zije = false; };
   }, []);
   const vybrane = useRef<HTMLButtonElement>(null);
-  useEffect(() => { vybrane.current?.scrollIntoView({ block: "nearest", inline: "center" }); }, [v?.id]);
+  useEffect(() => {
+    if (zalozka === "pismo") vybrane.current?.scrollIntoView({ block: "nearest" });
+  }, [v?.id, zalozka]);
 
   if (!v) {
     return (
       <>
         <button className="obal-velke obal-pridat" onClick={pridej}>+ Přidat text</button>
-        <p className="obal-rada">Ťukni na text na obalu a můžeš ho upravit. Hotové nápisy jsou v Nálepkách.</p>
+        <p className="obal-rada">Na text na obalu ťukni a půjde upravit. Hotové nápisy (LIVE, Vol. 2, feat.…) najdeš v Nálepkách.</p>
       </>
     );
   }
   const nastav = (uprav: (x: TextVrstva) => void) => zmenVrstvu<TextVrstva>(v.id, uprav);
-  const ukazka = (v.verzalky ? v.text.toLocaleUpperCase("cs") : v.text).split("\n")[0].slice(0, 14) || "Kapela";
+  const ukazka = (v.verzalky ? v.text.toLocaleUpperCase("cs") : v.text).split("\n")[0].trim().slice(0, 12) || "Kapela";
+  const ted = pismo(v.pismo);
   return (
     <>
-      <div className="obal-tlacitka">
-        <button onClick={() => pis(v.id)}>Přepsat text</button>
-        <button onClick={pridej}>+ Další text</button>
-        <button onClick={kopie}>Kopie</button>
-        <button onClick={smaz}>Smazat</button>
-      </div>
-      <div className="obal-pisma">
-        {PISMA.map((p) => (
-          <button key={p.klic} ref={p.klic === v.pismo ? vybrane : undefined} className={p.klic === v.pismo ? "ted" : ""}
-            onClick={() => { zapamatuj(); nastav((x) => { x.pismo = p.klic; }); }}>
-            <b style={{ fontFamily: `"${p.rodina}", "Nadpisy", sans-serif`, fontWeight: p.vaha, fontStyle: p.styl }}>{ukazka}</b>
-            <small>{p.zanr}</small>
-          </button>
+      <Akce polozky={[["Přepsat text", () => pis(v.id)], ["+ Další text", pridej], ["Kopie", kopie], ["Smazat", smaz]]} />
+      <div className="obal-zalozky obal-zalozky-pevne" role="tablist" aria-label="Úpravy textu">
+        {([["pismo", "Písmo"], ["barva", "Barva a styl"], ["rozlozeni", "Rozložení"]] as const).map(([id, popis]) => (
+          <button key={id} role="tab" aria-selected={zalozka === id} className={zalozka === id ? "ted" : ""} onClick={() => setZalozka(id)}>{popis}</button>
         ))}
       </div>
-      <Barvy popis="Barva" barvy={PALETA} hodnota={v.barva} zacni={zapamatuj} zmena={(b) => nastav((x) => { x.barva = b; })} />
-      <div className="obal-radek">
-        <span className="obal-popisek">Styl</span>
-        <Cipy moznosti={STYLY} hodnota={v.styl} zmena={(s) => { zapamatuj(); nastav((x) => { x.styl = s; }); }} />
-      </div>
-      {(v.styl === "pozadi" || v.styl === "stin") && (
-        <Barvy popis={v.styl === "pozadi" ? "Pozadí" : "Stín"} barvy={PALETA} hodnota={v.barva2} zacni={zapamatuj}
-          zmena={(b) => nastav((x) => { x.barva2 = b; })} />
+
+      {zalozka === "pismo" && (
+        <div role="tabpanel" aria-label="Písmo">
+          <p className="obal-rada obal-rada-hned">Teď: <b>{ted.zanr}</b>. Vyber podle žánru, ukázka je tvůj text.</p>
+          {SKUPINY_PISEM.map(([skupina]) => (
+            <section key={skupina} className="obal-pisma-skupina" aria-label={skupina}>
+              <h3>{skupina}</h3>
+              <div className="obal-pisma">
+                {PISMA.filter((p) => p.skupina === skupina).map((p) => (
+                  <button key={p.klic} ref={p.klic === v.pismo ? vybrane : undefined} className={p.klic === v.pismo ? "ted" : ""}
+                    aria-pressed={p.klic === v.pismo} aria-label={`Písmo ${p.zanr}`}
+                    onClick={() => { zapamatuj(); nastav((x) => { x.pismo = p.klic; }); }}>
+                    <b style={{ fontFamily: `"${p.rodina}", "Nadpisy", sans-serif`, fontWeight: p.vaha, fontStyle: p.styl }} aria-hidden>{ukazka}</b>
+                    <small aria-hidden>{p.zanr}</small>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
       )}
-      <Posuvnik popis="Proklad" hodnota={v.proklad} min={-10} max={80} vychozi={0} zacni={zapamatuj} zmena={(n) => nastav((x) => { x.proklad = n; })} />
-      <div className="obal-radek">
-        <span className="obal-popisek">Řádky</span>
-        <Cipy moznosti={[["left", "Vlevo"], ["center", "Na střed"], ["right", "Vpravo"]]} hodnota={v.zarovnani}
-          zmena={(z) => { zapamatuj(); nastav((x) => { x.zarovnani = z; }); }} />
-      </div>
-      <div className="obal-tlacitka">
-        <Prepinac popis="VERZÁLKY" zap={v.verzalky} zmena={(z) => { zapamatuj(); nastav((x) => { x.verzalky = z; }); }} />
-      </div>
+
+      {zalozka === "barva" && (
+        <div role="tabpanel" aria-label="Barva a styl">
+          <Barvy popis="Barva písma" barvy={PALETA} hodnota={v.barva} zacni={zapamatuj} zmena={(b) => nastav((x) => { x.barva = b; })} />
+          <div className="obal-skupina" role="group" aria-label="Styl">
+            <span className="obal-nad">Styl</span>
+            <Cipy moznosti={STYLY} hodnota={v.styl} zmena={(s) => { zapamatuj(); nastav((x) => { x.styl = s; }); }} />
+          </div>
+          {(v.styl === "pozadi" || v.styl === "stin") && (
+            <Barvy popis={v.styl === "pozadi" ? "Barva pozadí" : "Barva stínu"} barvy={PALETA} hodnota={v.barva2} zacni={zapamatuj}
+              zmena={(b) => nastav((x) => { x.barva2 = b; })} />
+          )}
+        </div>
+      )}
+
+      {zalozka === "rozlozeni" && (
+        <div role="tabpanel" aria-label="Rozložení">
+          <VelikostANatoceni v={v} zapamatuj={zapamatuj} zmenVrstvu={zmenVrstvu} />
+          <Posuvnik popis="Proklad" hodnota={v.proklad} min={-10} max={80} vychozi={0} zacni={zapamatuj} zmena={(n) => nastav((x) => { x.proklad = n; })} />
+          <div className="obal-skupina" role="group" aria-label="Zarovnání řádků">
+            <span className="obal-nad">Zarovnání řádků</span>
+            <Cipy moznosti={[["left", "Vlevo"], ["center", "Na střed"], ["right", "Vpravo"]]} hodnota={v.zarovnani}
+              zmena={(z) => { zapamatuj(); nastav((x) => { x.zarovnani = z; }); }} />
+          </div>
+          <Prepinac popis="Všechno VELKÝMI písmeny" zap={v.verzalky} zmena={(z) => { zapamatuj(); nastav((x) => { x.verzalky = z; }); }} />
+        </div>
+      )}
     </>
   );
 }
@@ -979,19 +1040,17 @@ function PanelNalepky({ v, zalozka, setZalozka, pridej, napis, kopie, navrch, sm
   return (
     <>
       {v && vzor && (
-        <div className="obal-vybrana">
+        <div className="obal-vybrana" role="group" aria-label={`Vybraná nálepka ${vzor.nazev}`}>
+          <Akce polozky={[["Kopie", kopie], ["Dát navrch", navrch], ["Smazat", smaz]]} />
           {vzor.barva && (
-            <Barvy barvy={PALETA} hodnota={v.barva ?? vzor.barva} zacni={zapamatuj}
+            <Barvy popis="Barva" barvy={PALETA} hodnota={v.barva ?? vzor.barva} zacni={zapamatuj}
               zmena={(b) => zmenVrstvu<NalepkaVrstva>(v.id, (x) => { x.barva = b; })} />
           )}
-          <div className="obal-tlacitka">
-            <button onClick={kopie}>Kopie</button>
-            <button onClick={navrch}>Navrch</button>
-            <button onClick={smaz}>Smazat</button>
-          </div>
+          <VelikostANatoceni v={v} zapamatuj={zapamatuj} zmenVrstvu={zmenVrstvu} />
+          <h3 className="obal-nad obal-dalsi">Přidat další</h3>
         </div>
       )}
-      <div className="obal-zalozky" role="tablist">
+      <div className="obal-zalozky" role="tablist" aria-label="Druh nálepek">
         {([["alba", "Nálepky alb"], ["kresby", "Kresby"], ["napisy", "Nápisy"]] as const).map(([id, popis]) => (
           <button key={id} role="tab" aria-selected={zalozka === id} className={zalozka === id ? "ted" : ""} onClick={() => setZalozka(id)}>{popis}</button>
         ))}
@@ -1010,7 +1069,7 @@ function PanelNalepky({ v, zalozka, setZalozka, pridej, napis, kopie, navrch, sm
       ) : (
         <div className="obal-mriz">
           {(zalozka === "alba" ? NALEPKY_ALB : KRESBY_NALEPKY).map((n) => (
-            <button key={n.co} onClick={() => pridej(n)} aria-label={n.nazev}>
+            <button key={n.co} onClick={() => pridej(n)} aria-label={`Přidat: ${n.nazev}`}>
               <NahledNalepky n={n} />
             </button>
           ))}

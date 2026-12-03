@@ -4,6 +4,7 @@
 //  k:…  kresby úkolů z appky (vystřihované siluety);
 //  i:…  ikony appky.
 // Každá se kreslí kolem bodu 0,0 v jednotkách plátna (1000 = šířka obalu).
+import { VYCHOZI_UKOLY } from "../data";
 import { IKONY, type JmenoIkony } from "../ikony";
 import { KRESBY } from "../kresby";
 import { UKOL_KRESBY } from "../ukol-kresby";
@@ -214,6 +215,12 @@ export const NALEPKY_ALB: Nalepka[] = [
 // ---------- kresby a ikony ----------
 
 const ZAJIMAVE_IKONY: JmenoIkony[] = ["piva", "koruna", "hvezda", "ohen", "trofej", "hospoda", "zamek", "sipka", "i-placka"];
+const JMENA_IKON: Partial<Record<JmenoIkony, string>> = {
+  piva: "půllitr", koruna: "koruna", hvezda: "hvězda", ohen: "oheň", trofej: "pohár", hospoda: "hospoda",
+  zamek: "zámek", sipka: "šipka", "i-placka": "deska v obalu",
+};
+/** Jméno kresby pro čtečku obrazovky: název úkolu, ke kterému patří. */
+const jmenoKresby = (id: string) => `kresba ${VYCHOZI_UKOLY.find((u) => u.id === id)?.nazev ?? id}`;
 
 /** Kresba se kreslí maskou jako v appce: papír, výstřižky do něj díry.
  *  Na plátně to jde jen přes vlastní plátno (díra by jinak prořízla
@@ -237,9 +244,9 @@ function otisk(klic: string, barva: string, kresli: (c: Ctx) => void) {
   return o;
 }
 
-function vrstvenaKresba(id: string, vrstvy: readonly (readonly [string, string])[]): Nalepka {
+function vrstvenaKresba(id: string, nazev: string, vrstvy: readonly (readonly [string, string])[]): Nalepka {
   return {
-    co: id, nazev: id, w: 200, h: 200, barva: "#F2E7CF",
+    co: id, nazev, w: 200, h: 200, barva: "#F2E7CF",
     kresli: (c, b) => {
       const o = otisk(id, b, (x) => {
         for (const [druh, d] of vrstvy) {
@@ -254,7 +261,7 @@ function vrstvenaKresba(id: string, vrstvy: readonly (readonly [string, string])
 
 export const KRESBY_NALEPKY: Nalepka[] = [
   ...Object.entries(KRESBY).map(([id, d]): Nalepka => ({
-    co: `k:${id}`, nazev: id, w: 200, h: 200, barva: "#F2E7CF",
+    co: `k:${id}`, nazev: jmenoKresby(id), w: 200, h: 200, barva: "#F2E7CF",
     kresli: (c, b) => {
       const o = otisk(`k:${id}`, b, (x) => x.fill(new Path2D(d), "evenodd"));
       c.drawImage(o, -100, -100, 200, 200);
@@ -262,8 +269,8 @@ export const KRESBY_NALEPKY: Nalepka[] = [
   })),
   ...Object.entries(UKOL_KRESBY)
     .filter(([id]) => !KRESBY[id])
-    .map(([id, v]) => vrstvenaKresba(`k:${id}`, v)),
-  ...ZAJIMAVE_IKONY.map((id) => vrstvenaKresba(`i:${id}`, IKONY[id])),
+    .map(([id, v]) => vrstvenaKresba(`k:${id}`, jmenoKresby(id), v)),
+  ...ZAJIMAVE_IKONY.map((id) => vrstvenaKresba(`i:${id}`, `ikona ${JMENA_IKON[id] ?? id}`, IKONY[id])),
 ];
 
 const VSECHNY = new Map([...NALEPKY_ALB, ...KRESBY_NALEPKY].map((n) => [n.co, n]));
