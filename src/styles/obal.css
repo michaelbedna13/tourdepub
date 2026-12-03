@@ -17,7 +17,8 @@
   letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
 .obal-lista-vpravo{display:flex;align-items:center;gap:6px;min-width:60px;justify-content:flex-end}
 .obal-tise{font-size:16px;color:var(--text-2);padding:8px 0}
-.obal-ikona{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--text)}
+.obal-kroky{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.obal-ikona{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--text);background:var(--vrstva-2)}
 .obal-ikona:disabled{opacity:.3}
 .obal svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .obal-hotovo{background:var(--text);color:var(--podklad);font-weight:700;font-size:15px;padding:9px 16px;border-radius:var(--pilulka)}

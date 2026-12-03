@@ -118,7 +118,10 @@ export default function Obal() {
   const [pracuju, setPracuju] = useState<string | null>(null);
   const [prekresli, setPrekresli] = useState(0);
   const historie = useRef<string[]>([]);
+  /** Vrácené kroky, které jde zase vrátit zpátky (znovu). */
+  const budoucnost = useRef<string[]>([]);
   const [lzeVratit, setLzeVratit] = useState(false);
+  const [lzeZnovu, setLzeZnovu] = useState(false);
   const vyberFotky = useRef<HTMLInputElement>(null);
 
   // ---------- změny a historie ----------
@@ -136,6 +139,11 @@ export default function Obal() {
   }, []);
 
   const zmen = useCallback((uprav: (d: Dokument) => void) => {
+    // nová změna zahodí vrácené kroky, jako v každém editoru
+    if (budoucnost.current.length) {
+      budoucnost.current = [];
+      setLzeZnovu(false);
+    }
     setDok((d) => {
       const n = klon(d);
       uprav(n);
@@ -151,14 +159,34 @@ export default function Obal() {
     });
   }, [zmen]);
 
-  function vratit() {
-    const s = historie.current.pop();
-    setLzeVratit(historie.current.length > 0);
-    if (!s) return;
+  function nastavStav(s: string) {
     const d = JSON.parse(s) as Dokument;
     dokRef.current = d;
     setDok(d);
     if (vybrano && !d.vrstvy.some((v) => v.id === vybrano)) setVybrano(null);
+  }
+
+  function vratit() {
+    const ted = JSON.stringify(dokRef.current);
+    const h = historie.current;
+    // ťuknutí bez změny (jen výběr vrstvy) uloží stejný stav: přeskočit,
+    // jinak by šipka napoprvé „nic neudělala“
+    while (h.length && h[h.length - 1] === ted) h.pop();
+    const s = h.pop();
+    setLzeVratit(h.length > 0);
+    if (!s) return;
+    budoucnost.current.push(ted);
+    setLzeZnovu(true);
+    nastavStav(s);
+  }
+
+  function znovu() {
+    const s = budoucnost.current.pop();
+    setLzeZnovu(budoucnost.current.length > 0);
+    if (!s) return;
+    historie.current.push(JSON.stringify(dokRef.current));
+    setLzeVratit(true);
+    nastavStav(s);
   }
 
   // rozdělaný obal přežije zavření appky
@@ -563,7 +591,9 @@ export default function Obal() {
     if (!(await potvrdit("Začít nový obal?", "Tenhle se smaže, i s fotkou.", "Smazat"))) return;
     zavriHotovo();
     historie.current = [];
+    budoucnost.current = [];
     setLzeVratit(false);
+    setLzeZnovu(false);
     setVybrano(null);
     setFotka(null);
     await ulozFotku(null);
@@ -586,14 +616,18 @@ export default function Obal() {
   return (
     <div className="obal">
       <header className="obal-lista">
+        {/* Nadpis tu není: kde člověk je, říká obal pod lištou. Uprostřed
+            jsou kroky zpět a znovu, ať na ně dosáhne palec z obou stran. */}
         <button className="obal-tise" onClick={zpet}>Zpět</button>
-        <h1 className="obal-nadpis">Obal placky</h1>
-        <div className="obal-lista-vpravo">
-          <button className="obal-ikona" onClick={vratit} disabled={!lzeVratit} aria-label="Vrátit poslední krok">
+        <div className="obal-kroky">
+          <button className="obal-ikona" onClick={vratit} disabled={!lzeVratit} aria-label="Krok zpět">
             <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></svg>
           </button>
-          <button className="obal-hotovo" onClick={dokonci} disabled={prazdny}>Hotovo</button>
+          <button className="obal-ikona" onClick={znovu} disabled={!lzeZnovu} aria-label="Krok znovu">
+            <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" /><path d="M20 9H9a5 5 0 0 0 0 10h3" /></svg>
+          </button>
         </div>
+        <button className="obal-hotovo" onClick={dokonci} disabled={prazdny}>Hotovo</button>
       </header>
 
       <div className="obal-scena-obal">
