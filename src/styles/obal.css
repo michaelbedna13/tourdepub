@@ -1,10 +1,15 @@
 /* Editor obalu placky (obrazovky/Obal.tsx). Načítá se až s editorem. */
 
-.obal{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--podklad);
-  padding-top:env(safe-area-inset-top);overflow:hidden;
+/* Vrch: v appce z plochy kreslí iOS 26 přes horní pruh systémové rozostření
+   (viz „horní hrana v appce z plochy“ v app.css) a lišta v něm byla
+   rozmazaná a na tlačítka nešlo ťuknout. Editor proto začíná až pod ním,
+   stejně jako zbytek appky. V prohlížeči je --rozostreni nula. */
+.obal{--nahore:max(env(safe-area-inset-top),var(--rozostreni));
+  position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--podklad);
+  padding-top:var(--nahore);overflow:hidden;
   /* čtverec obalu: na šířku displeje, ale tak, aby pod ním zbylo místo na panel */
   --strana:min(calc(100vw - 32px),
-    calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 52px - 16px - 72px - 220px),
+    calc(100dvh - var(--nahore) - env(safe-area-inset-bottom) - 52px - 16px - 72px - 220px),
     560px)}
 
 .obal-lista{position:relative;flex:none;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
@@ -120,7 +125,7 @@
 .obal-mriz-napisy b{font-size:22px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 /* psaní textu přes celou obrazovku, ať klávesnice nezakryje, co se píše */
-.obal-psani{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 20px 0;
+.obal-psani{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:var(--nahore) 20px 0;
   background:rgba(20,20,16,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .obal-psani-lista{flex:none;height:52px;display:flex;align-items:center;justify-content:space-between}
 .obal-psani textarea{width:100%;min-height:34vh;margin-top:4vh;resize:none;border:0;outline:0;background:none;text-align:center;
@@ -132,9 +137,9 @@
 .obal-pracuju span{padding:12px 20px;border-radius:var(--pilulka);background:var(--vrstva-2);font-weight:700}
 
 .obal-vysledek{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;background:var(--podklad);
-  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto}
+  padding:var(--nahore) 0 calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto}
 .obal-vysledek .obal-lista{width:100%}
-.obal-vysledek-obr{width:min(calc(100vw - 40px),calc(100dvh - 300px),560px);aspect-ratio:1;margin:8px 0 22px;
+.obal-vysledek-obr{width:min(calc(100vw - 40px),calc(100dvh - var(--nahore) - 260px),560px);aspect-ratio:1;margin:8px 0 22px;
   box-shadow:0 14px 40px rgba(0,0,0,.45);-webkit-touch-callout:default}
 .obal-akce{display:flex;gap:10px;width:min(calc(100vw - 40px),560px)}
 .obal-akce button{flex:1;height:54px;border-radius:var(--pilulka);font-weight:700;font-size:16px}

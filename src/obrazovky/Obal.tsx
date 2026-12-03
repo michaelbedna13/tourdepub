@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { potvrdit } from "../components/Potvrzeni";
+import { postrcStranku } from "../components/Uvod";
 import {
   jePosuvna, novyDokument, noveId,
   type Dokument, type Efekty, type JmenoEfektu, type NalepkaVrstva, type Posuvna,
@@ -196,6 +197,7 @@ export default function Obal() {
       alert("Tuhle fotku se nepodařilo otevřít. Zkus jinou.");
     } finally {
       setPracuju(null);
+      postrcStranku();
     }
   }
 
@@ -246,6 +248,35 @@ export default function Obal() {
 
   const prsty = useRef(new Map<number, Bod>());
   const gesto = useRef<Gesto | null>(null);
+
+  // Když telefon prst „ztratí“ (odchod do sdílení, výběru fotky, příchozí
+  // hovor), nepřijde zvednutí prstu. Bez úklidu by si editor myslel, že prst
+  // pořád leží, a další dotyk by bral jako druhý prst štípnutí.
+  useEffect(() => {
+    const uklid = () => {
+      prsty.current.clear();
+      gesto.current = null;
+      dorovnej();
+    };
+    // Appka z plochy na iPhonu po návratu ze sdílení, výběru fotky nebo
+    // klávesnice nechá stránku posunutou o výšku stavového řádku: kreslí
+    // se jinde, než kam míří dotyky, a tlačítka „nefungují“, dokud se
+    // stránka nesrovná (viz postrcStranku). Postrčí se proto při každém
+    // návratu, při otevření editoru i při odchodu z něj.
+    const skryto = () => { if (document.hidden) uklid(); else postrcStranku(); };
+    document.addEventListener("visibilitychange", skryto);
+    window.addEventListener("pagehide", uklid);
+    window.addEventListener("blur", uklid);
+    window.addEventListener("focus", postrcStranku);
+    postrcStranku();
+    return () => {
+      document.removeEventListener("visibilitychange", skryto);
+      window.removeEventListener("pagehide", uklid);
+      window.removeEventListener("blur", uklid);
+      window.removeEventListener("focus", postrcStranku);
+      postrcStranku();
+    };
+  }, [dorovnej]);
 
   function bod(e: React.PointerEvent): Bod {
     const r = scena.current!.getBoundingClientRect();
@@ -464,6 +495,7 @@ export default function Obal() {
   function dopsano() {
     const id = pisu;
     setPisu(null);
+    postrcStranku();
     const v = dokRef.current.vrstvy.find((x) => x.id === id);
     if (v?.druh === "text" && !v.text.trim()) {
       zmen((d) => { d.vrstvy = d.vrstvy.filter((x) => x.id !== id); });
@@ -491,6 +523,7 @@ export default function Obal() {
   function zavriHotovo() {
     if (hotovo) URL.revokeObjectURL(hotovo.url);
     setHotovo(null);
+    postrcStranku();
   }
 
   async function sdilej() {
@@ -502,6 +535,7 @@ export default function Obal() {
       } catch {
         // zavřené sdílení není chyba
       }
+      postrcStranku();
       return;
     }
     stahni();
@@ -554,7 +588,7 @@ export default function Obal() {
 
       <div className="obal-scena-obal">
         <div className={`obal-scena${nastroj === "stetec" ? " kresli" : ""}`} ref={scena}
-          onPointerDown={dolu} onPointerMove={pohyb} onPointerUp={nahoru} onPointerCancel={nahoru}>
+          onPointerDown={dolu} onPointerMove={pohyb} onPointerUp={nahoru} onPointerCancel={nahoru} onLostPointerCapture={nahoru}>
           <canvas ref={platno} className="obal-platno" />
           {vybranaPosuvna && nastroj !== "stetec" && !pisu && <Vyber v={vybranaPosuvna} chyt={chytUchyt} smaz={smazVybranou} />}
           {prazdny && (
