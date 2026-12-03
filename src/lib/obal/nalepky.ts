@@ -51,15 +51,15 @@ function napis(c: Ctx, text: string, x: number, y: number, px: number, maxSirka:
   c.restore();
 }
 
-/** Text s mezerami mezi písmeny, zarovnaný na střed. */
-function proklad(c: Ctx, text: string, x: number, y: number, px: number, mezera: number, vaha = 800) {
+/** Text s mezerami mezi písmeny, zarovnaný na střed (nebo zleva od x). */
+function proklad(c: Ctx, text: string, x: number, y: number, px: number, mezera: number, vaha = 800, zleva = false) {
   c.save();
   c.font = pismo(px, vaha);
   c.textAlign = "left";
   c.textBaseline = "middle";
   const sirky = [...text].map((z) => c.measureText(z).width);
   const celkem = sirky.reduce((a, b) => a + b, 0) + mezera * (sirky.length - 1);
-  let px0 = x - celkem / 2;
+  let px0 = zleva ? x : x - celkem / 2;
   [...text].forEach((z, i) => { c.fillText(z, px0, y); px0 += sirky[i] + mezera; });
   c.restore();
 }
@@ -145,7 +145,14 @@ export const NALEPKY_ALB: Nalepka[] = [
       c.strokeStyle = b; c.fillStyle = b; c.lineWidth = 6;
       c.beginPath(); c.arc(-104, 0, 27, 0, Math.PI * 2); c.stroke();
       napis(c, "B", -104, 2, 32, 30, 900);
-      proklad(c, "BRNOPHON", 30, 2, 30, 6, 900);
+      c.save();
+      c.font = pismo(28, 900);
+      // nápis se vejde vedle kolečka, ať telefon dosadí jakékoli písmo
+      const w = [...("BRNOPHON")].reduce((s, z) => s + c.measureText(z).width, 0) + 5 * 7;
+      c.translate(-64, 0);
+      c.scale(Math.min(1, 196 / w), 1);
+      proklad(c, "BRNOPHON", 0, 2, 28, 5, 900, true);
+      c.restore();
     } },
   { co: "a:novinka", nazev: "Novinka", w: 200, h: 200,
     kresli: (c) => {
