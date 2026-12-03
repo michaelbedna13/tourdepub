@@ -13,11 +13,12 @@ const POLOZKY: { kam: string; popis: string; ikona: JmenoIkony; sedi: (cesta: st
   // které se objeví hned po ťuknutí.
   { kam: "/tymy", popis: "Týmy", ikona: "trofej", sedi: (c) => c.startsWith("/tymy") },
   { kam: "/hospody", popis: "Hospody", ikona: "hospoda", sedi: (c) => c.startsWith("/hospody") },
+  { kam: "/obal", popis: "Obal placky", ikona: "i-placka", sedi: (c) => c.startsWith("/obal") },
   { kam: "/pravidla", popis: "Pravidla", ikona: "i-pravidla", sedi: (c) => c.startsWith("/pravidla") },
 ];
 
 /** Rozcestník jako FAB menu: kulaté tlačítko v pravém dolním rohu, co se
- *  rozbalí do pěti obrazovek appky.
+ *  rozbalí do obrazovek appky.
  *
  *  Je to FAB menu z Material 3 (nahradilo starý „speed dial"): nabídka visí
  *  nad tlačítkem, každá položka má ikonu a jméno a samo tlačítko se při
@@ -28,7 +29,7 @@ const POLOZKY: { kam: string; popis: string; ikona: JmenoIkony; sedi: (cesta: st
  *  jednou rukou a v druhé je škopek. Nabídka se rozbaluje nahoru, takže si
  *  prst nestíní to, co vybírá.
  *
- *  Pět položek je v rozsahu, co komponenta snese (dva až šest), a žádná
+ *  Šest položek je horní hranice, co komponenta snese (dva až šest), a žádná
  *  z nich není podstránka něčeho jiného, tak nemá co být schovaná hlouběji. */
 /** O kolik se zpozdí každá další položka. Při otevírání se jde od tlačítka
  *  ven, při zavírání zpátky dolů. */

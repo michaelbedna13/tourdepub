@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import { useRozmazanePozadi } from "../lib/vrstvy";
 import type { Kategorie, Ukol } from "../lib/data";
 import { sklonuj, vazat } from "../lib/format";
@@ -33,6 +34,7 @@ interface Props {
  *  co každý zkusí první. */
 export function DetailUkolu({ u, k, zavri, uprav }: Props) {
   useRozmazanePozadi();
+  const kam = useNavigate();
   const t = tym();
   const kolik = kolikrat(u.id, t);
   const opakovatelny = u.max > 1;
@@ -125,6 +127,13 @@ export function DetailUkolu({ u, k, zavri, uprav }: Props) {
           <div className="detail-telo" data-posuv>
             {u.popis && <p className="detail-popis">{vazat(u.popis)}</p>}
             {u.pozn && <p className="detail-pozn">{vazat(u.pozn)}</p>}
+            {/* Kapela na placku: fotku jde rovnou udělat jako obal desky. */}
+            {u.id === "kapela" && (
+              <button className="detail-obal" onClick={() => { zavri(); kam("/obal"); }}>
+                <Ikona jmeno="i-placka" px={18} />
+                Udělat obal placky
+              </button>
+            )}
             {odznaky.length > 0 && (
               <div className="detail-odznaky">
                 {odznaky.map((o) => <span key={o} className="odznak">{vazat(o)}</span>)}

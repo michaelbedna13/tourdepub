@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useState } from "react";
 import { HashRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { PotvrzeniHost } from "./components/Potvrzeni";
 import { Ramy } from "./components/Ramy";
@@ -16,6 +16,10 @@ import { Kategorie } from "./obrazovky/Kategorie";
 import { Pravidla } from "./obrazovky/Pravidla";
 import { Tymy } from "./obrazovky/Tymy";
 import { Ukoly } from "./obrazovky/Ukoly";
+
+// Editor obalu placky je velký (canvas, efekty, 44 písem) a většina hráčů ho
+// otevře jednou za večer, tak se stahuje až ve chvíli, kdy na něj někdo ťukne.
+const Obal = lazy(() => import("./obrazovky/Obal"));
 
 /** Úvod (pět plakátů s příběhem večera) je vypnutý: „stejně všichni víme,
  *  o co jde“ (Mišák). Kód i texty (components/Uvod.tsx, lib/pribeh.ts)
@@ -65,6 +69,8 @@ export function App() {
       {S_UVODEM && uvod && !venku && <Uvod hotovo={() => setUvod(false)} />}
       <PotvrzeniHost />
       {venku ? <Brana /> : <Routes>
+        {/* Editor má vlastní lištu a celou obrazovku, bez rozcestníku. */}
+        <Route path="obal" element={<Suspense fallback={null}><Obal /></Suspense>} />
         <Route element={<Kostra />}>
           <Route index element={<Hra />} />
           <Route path="ukoly" element={<Ukoly />} />

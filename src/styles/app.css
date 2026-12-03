@@ -877,6 +877,9 @@ html.rozmazat,html.rozmazat body,html.rozmazat .app{background-color:color-mix(i
 .detail-popis{font-size:var(--t-text);line-height:1.7;color:var(--text-2)}
 .detail-karta.splneno .detail-popis{color:currentColor;opacity:.78}
 .detail-pozn{margin-top:14px;font-size:var(--t-drobne);line-height:1.55;color:var(--text-3)}
+.detail-obal{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:10px 16px;border-radius:var(--pilulka);
+  background:var(--vrstva-2);font-weight:700;font-size:var(--t-text)}
+.detail-karta.splneno .detail-obal{background:rgba(0,0,0,.14)}
 .detail-karta.splneno .detail-pozn{color:currentColor;opacity:.6}
 .detail-odznaky{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 

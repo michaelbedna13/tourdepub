@@ -207,6 +207,14 @@ const IKONY = {
       I(cut(rot(rect(11, y1, x2, y1 + 16, 3), uhel), { ...ROUGH, amp: 1.9, step: 10 }));
     return [pruh(16, 89, -1.5), pruh(42, 80, 1.2), pruh(68, 86, -0.8)];
   },
+  // Obal placky: deska vykukuje z obalu. Mezera mezi nimi je výstřižek,
+  // jinak by se obal s deskou slil do jedné placky.
+  "i-placka": () => [
+    I(cut(ell(66, 50, 29, 29, 18), { ...ROUGH, amp: 1.6 })),
+    C(cut(rect(54, 10, 63, 90, 2), { ...ROUGH, amp: 1, step: 10 })),
+    C(cut(ell(74, 50, 5, 5, 8), { ...ROUGH, amp: 0.6 })),
+    I(cut(rect(10, 16, 56, 84, 3), { ...ROUGH, amp: 1.8 })),
+  ],
   "i-uzivatel": () => [
     I(cut(ell(50, 32, 18, 18, 16), { ...ROUGH, amp: 2 })),
     I(cut([[14, 90], [16, 70], [32, 58], [50, 54], [68, 58], [84, 70], [86, 90]], HRUBE)),

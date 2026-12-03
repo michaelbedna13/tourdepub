@@ -1,0 +1,144 @@
+/* Editor obalu placky (obrazovky/Obal.tsx). Načítá se až s editorem. */
+
+.obal{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--podklad);
+  padding-top:env(safe-area-inset-top);overflow:hidden;
+  /* čtverec obalu: na šířku displeje, ale tak, aby pod ním zbylo místo na panel */
+  --strana:min(calc(100vw - 32px),
+    calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 52px - 16px - 72px - 220px),
+    560px)}
+
+.obal-lista{position:relative;flex:none;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.obal-nadpis{position:absolute;left:50%;transform:translateX(-50%);margin:0;font:400 17px/1 var(--nadpisy);
+  letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+.obal-lista-vpravo{display:flex;align-items:center;gap:6px;min-width:60px;justify-content:flex-end}
+.obal-tise{font-size:16px;color:var(--text-2);padding:8px 0}
+.obal-ikona{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--text)}
+.obal-ikona:disabled{opacity:.3}
+.obal svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.obal-hotovo{background:var(--text);color:var(--podklad);font-weight:700;font-size:15px;padding:9px 16px;border-radius:var(--pilulka)}
+.obal-hotovo:disabled{opacity:.35}
+
+.obal-scena-obal{flex:none;display:flex;justify-content:center;padding:2px 16px 14px}
+.obal-scena{position:relative;width:var(--strana);height:var(--strana);touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;background:var(--vrstva);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.obal-scena.kresli{cursor:crosshair}
+.obal-platno{display:block;width:100%;height:100%}
+
+.obal-prazdny{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  color:rgba(255,255,255,.8);font-size:14px;pointer-events:none}
+.obal-prazdny button{pointer-events:auto}
+.obal-velke{background:var(--text);color:var(--podklad);font-weight:700;font-size:16px;padding:14px 24px;border-radius:var(--pilulka)}
+.obal-pridat{display:block;width:100%;margin:6px 0 12px}
+
+/* výběr vrstvy: čárkovaný rámeček, vlevo nahoře smazat, vpravo dole úchyt */
+.obal-vyber{position:absolute;pointer-events:none;border:1.5px dashed rgba(255,255,255,.95);
+  box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.35)}
+.obal-vyber-smaz,.obal-vyber-uchyt{position:absolute;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  pointer-events:auto;background:var(--text);color:var(--podklad);box-shadow:0 2px 6px rgba(0,0,0,.4);touch-action:none}
+.obal-vyber-smaz{left:-15px;top:-15px}
+.obal-vyber-uchyt{right:-15px;bottom:-15px;cursor:nwse-resize}
+.obal-vyber svg{width:16px;height:16px;stroke-width:2.6}
+/* větší terč pro prst, než je vidět */
+.obal-vyber-smaz::before,.obal-vyber-uchyt::before{content:"";position:absolute;inset:-9px}
+
+.obal-panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 16px 16px;-webkit-overflow-scrolling:touch}
+
+.obal-dok{flex:none;display:flex;justify-content:space-around;border-top:1px solid var(--linka);background:var(--podklad);
+  padding:7px 4px calc(env(safe-area-inset-bottom) + 6px)}
+.obal-dok button{display:flex;flex-direction:column;align-items:center;gap:4px;width:60px;padding:4px 0;font-size:11px;color:var(--text-3)}
+.obal-dok button.ted{color:var(--text)}
+
+/* ovládání */
+.obal-radek{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-width:0}
+.obal-radek-hlava{justify-content:space-between;margin:2px 0 10px}
+.obal-popisek{flex:none;width:66px;font-size:14px;color:var(--text-2)}
+.obal-popisek-velky{width:auto;font-size:15px;font-weight:700;color:var(--text)}
+.obal-rada{margin:2px 0 12px;font-size:var(--t-drobne);color:var(--text-3);line-height:1.45}
+.obal-vypnute{opacity:.45}
+
+.obal-posuvnik{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.obal-posuvnik span{flex:none;width:76px;font-size:14px;color:var(--text-2)}
+.obal-posuvnik output{flex:none;width:34px;text-align:right;font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.obal-posuvnik input{flex:1;min-width:0;height:34px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+.obal-posuvnik input::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--vrstva-2) var(--od),var(--text) var(--od) var(--do),var(--vrstva-2) var(--do))}
+.obal-posuvnik input::-moz-range-track{height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--vrstva-2) var(--od),var(--text) var(--od) var(--do),var(--vrstva-2) var(--do))}
+.obal-posuvnik input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;
+  background:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.obal-posuvnik input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--text)}
+
+.obal-barvy{display:flex;gap:9px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none;min-width:0}
+.obal-barvy::-webkit-scrollbar{display:none}
+.obal-barvy>*{flex:none;position:relative;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
+.obal-barvy .ted{outline:2.5px solid var(--text);outline-offset:2px}
+.obal-duha{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center;cursor:pointer}
+.obal-duha i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.obal-duha input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+
+.obal-cipy{display:flex;flex-wrap:wrap;gap:6px}
+.obal-cipy button{padding:7px 12px;border-radius:var(--pilulka);background:var(--vrstva-2);color:var(--text-2);font-size:14px}
+.obal-cipy button.ted{background:var(--text);color:var(--podklad);font-weight:700}
+
+.obal-tlacitka{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.obal-tlacitka>button:not(.obal-prepinac){padding:8px 13px;border-radius:var(--pilulka);background:var(--vrstva-2);font-size:13.5px;font-weight:700;white-space:nowrap}
+
+.obal-prepinac{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--text-2);padding:4px 0}
+.obal-prepinac i{position:relative;width:42px;height:26px;border-radius:13px;background:var(--vrstva-2);transition:background .2s}
+.obal-prepinac i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--text);
+  transition:transform .2s var(--krok)}
+.obal-prepinac.zap i{background:var(--ob1)}
+.obal-prepinac.zap i::after{transform:translateX(16px)}
+
+/* dlaždice efektů a písem: vodorovně posuvné */
+.obal-efekty,.obal-pisma{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 12px;padding:4px 16px 6px;scrollbar-width:none}
+.obal-efekty::-webkit-scrollbar,.obal-pisma::-webkit-scrollbar{display:none}
+.obal-efekty button{flex:none;width:64px;text-align:center;font-size:11px;color:var(--text-3)}
+.obal-efekty i{position:relative;display:block;width:64px;height:64px;border-radius:12px;margin-bottom:5px}
+.obal-efekty .ted{color:var(--text)}
+.obal-efekty .ted i{outline:2.5px solid var(--text);outline-offset:2px}
+.obal-efekty .zap i::after{content:"";position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;
+  background:var(--ob2);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+
+.obal-pisma button{flex:none;width:104px;height:70px;border-radius:12px;background:var(--vrstva-2);padding:6px 8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+.obal-pisma b{display:block;max-width:100%;font-size:21px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.obal-pisma small{font-size:11px;color:var(--text-3);white-space:nowrap}
+.obal-pisma .ted{outline:2.5px solid var(--text);outline-offset:-2.5px}
+.obal-pisma .ted small{color:var(--text)}
+
+.obal-vybrana{margin-bottom:6px}
+.obal-zalozky{display:flex;gap:18px;margin:2px 0 12px;font-size:15px}
+.obal-zalozky button{color:var(--text-3);padding:2px 0 5px;border-bottom:2px solid transparent}
+.obal-zalozky .ted{color:var(--text);font-weight:700;border-color:var(--text)}
+
+.obal-mriz{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.obal-mriz button{aspect-ratio:1;border-radius:12px;background:var(--vrstva-2);display:grid;place-items:center;overflow:hidden}
+.obal-mriz canvas{width:86%;height:86%}
+.obal-mriz-napisy{grid-template-columns:repeat(2,1fr)}
+.obal-mriz-napisy button{aspect-ratio:auto;height:62px;padding:0 10px}
+.obal-mriz-napisy b{font-size:22px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* psaní textu přes celou obrazovku, ať klávesnice nezakryje, co se píše */
+.obal-psani{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 20px 0;
+  background:rgba(20,20,16,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.obal-psani-lista{flex:none;height:52px;display:flex;align-items:center;justify-content:space-between}
+.obal-psani textarea{width:100%;min-height:34vh;margin-top:4vh;resize:none;border:0;outline:0;background:none;text-align:center;
+  line-height:1.15;caret-color:var(--text)}
+.obal-psani textarea::placeholder{color:rgba(242,231,207,.3)}
+.obal-psani p{margin:8px 0 0;text-align:center;font-size:var(--t-drobne);color:var(--text-3)}
+
+.obal-pracuju{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.45)}
+.obal-pracuju span{padding:12px 20px;border-radius:var(--pilulka);background:var(--vrstva-2);font-weight:700}
+
+.obal-vysledek{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;background:var(--podklad);
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto}
+.obal-vysledek .obal-lista{width:100%}
+.obal-vysledek-obr{width:min(calc(100vw - 40px),calc(100dvh - 300px),560px);aspect-ratio:1;margin:8px 0 22px;
+  box-shadow:0 14px 40px rgba(0,0,0,.45);-webkit-touch-callout:default}
+.obal-akce{display:flex;gap:10px;width:min(calc(100vw - 40px),560px)}
+.obal-akce button{flex:1;height:54px;border-radius:var(--pilulka);font-weight:700;font-size:16px}
+.obal-akce .hl{flex:1.6;background:var(--text);color:var(--podklad)}
+.obal-akce .ve{background:var(--vrstva-2)}
+.obal-vysledek .obal-rada{margin:14px 20px 0;text-align:center}
+.obal-novy{margin-top:auto;padding-top:20px;font-size:15px}
