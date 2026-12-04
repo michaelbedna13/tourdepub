@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { potvrdit } from "../components/Potvrzeni";
 import { postrcStranku } from "../components/Uvod";
 import { nactiFotku, nactiObrazek, nactiOrez, ulozFotku, ulozOrez, zmensiFotku } from "../lib/obal/uloziste";
 import {
@@ -18,6 +19,7 @@ const IKONY = {
   sdilet: <><path d="M12 15V3" /><path d="m7.5 7.5 4.5-4.5 4.5 4.5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></>,
   fotka: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="m21 15-4.5-4.5L8 19" /></>,
   vyrez: <><path d="M6 2v16h16" /><path d="M2 6h16v16" /></>,
+  smazat: <><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></>,
 };
 const Ikona = ({ i }: { i: keyof typeof IKONY }) => <svg viewBox="0 0 24 24" aria-hidden>{IKONY[i]}</svg>;
 
@@ -141,6 +143,19 @@ export default function Obal() {
     }
   }
 
+  async function odeber() {
+    if (!(await potvrdit("Odebrat fotku?", "Oba obrázky zmizí z appky. Ty, co už máš uložené v telefonu, zůstanou.", "Odebrat"))) return;
+    postrcStranku();
+    await ulozFotku(null);
+    ulozOrez(null);
+    if (urlFotky.current) URL.revokeObjectURL(urlFotky.current);
+    urlFotky.current = null;
+    vystupy?.forEach((v) => URL.revokeObjectURL(v.url));
+    setVystupy(null);
+    setFotka(null);
+    setOrez(VYCHOZI_OREZ);
+  }
+
   function zpet() {
     if ((window.history.state as { idx?: number } | null)?.idx) kam(-1);
     else kam("/");
@@ -151,7 +166,9 @@ export default function Obal() {
       <header className="obal-lista">
         <button className="obal-ikona" onClick={zpet} aria-label="Zpět"><Ikona i="zpet" /></button>
         {fotka && <h1 className="obal-nadpis">Obal placky</h1>}
-        <span className="obal-ikona" aria-hidden />
+        {fotka ? (
+          <button className="obal-ikona" onClick={odeber} aria-label="Odebrat fotku" title="Odebrat fotku"><Ikona i="smazat" /></button>
+        ) : <span className="obal-ikona" aria-hidden />}
       </header>
 
       <input ref={vyberFotky} type="file" accept="image/*" hidden onChange={vybranaFotka} />
@@ -160,7 +177,6 @@ export default function Obal() {
         <main className="obal-uvod">
           <div className="obal-uvod-deska" aria-hidden><i /><b /></div>
           <h1>Obal placky</h1>
-          <p>Fotku si uprav, kde chceš. Tady se ořízne na čtverec, dostane nálepku Parental Advisory a vyjdou z ní dva obrázky: deska v obalu a samotný obal.</p>
           <button className="obal-hlavni" onClick={() => vyberFotky.current?.click()}><Ikona i="fotka" />Nahrát fotku</button>
         </main>
       )}

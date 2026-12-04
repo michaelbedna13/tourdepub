@@ -17,8 +17,8 @@ import { Pravidla } from "./obrazovky/Pravidla";
 import { Tymy } from "./obrazovky/Tymy";
 import { Ukoly } from "./obrazovky/Ukoly";
 
-// Editor obalu placky je velký (canvas, efekty, 44 písem) a většina hráčů ho
-// otevře jednou za večer, tak se stahuje až ve chvíli, kdy na něj někdo ťukne.
+// Obal placky otevře většina hráčů jednou za večer, tak se stahuje až ve
+// chvíli, kdy na něj někdo ťukne.
 const Obal = lazy(() => import("./obrazovky/Obal"));
 
 /** Úvod (pět plakátů s příběhem večera) je vypnutý: „stejně všichni víme,
