@@ -3,7 +3,6 @@ import { Hlava } from "../components/Hlava";
 import { KartyKategorii } from "../components/KartyKategorii";
 import { Ikona } from "../components/Ikona";
 import { OknoUkolu } from "../components/OknoUkolu";
-import { sklonuj } from "../lib/format";
 import { rozpad, stav, useStav } from "../lib/stav";
 import { useSpravce } from "../lib/spravce";
 
@@ -19,7 +18,7 @@ export function Ukoly() {
     <>
       <Hlava nadpis="Úkoly" />
       <p className="podnadpis cislo">
-        Splněno {r.splneno} z {stav.ukoly.length} · {r.ukoly} {sklonuj(r.ukoly)} za srandy
+        Splněno {r.splneno} z {stav.ukoly.length}
       </p>
 
       <KartyKategorii />
