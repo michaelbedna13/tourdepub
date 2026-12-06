@@ -19,6 +19,7 @@ const IKONY = {
   sdilet: <><path d="M12 15V3" /><path d="m7.5 7.5 4.5-4.5 4.5 4.5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></>,
   fotka: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="m21 15-4.5-4.5L8 19" /></>,
   vyrez: <><path d="M6 2v16h16" /><path d="M2 6h16v16" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
   smazat: <><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></>,
 };
 const Ikona = ({ i }: { i: keyof typeof IKONY }) => <svg viewBox="0 0 24 24" aria-hidden>{IKONY[i]}</svg>;
@@ -165,7 +166,7 @@ export default function Obal() {
     <div className="obal">
       <header className="obal-lista">
         <button className="obal-ikona" onClick={zpet} aria-label="Zpět"><Ikona i="zpet" /></button>
-        {fotka && <h1 className="obal-nadpis">Obal placky</h1>}
+        <h1 className="obal-nadpis">Obal placky</h1>
         {fotka ? (
           <button className="obal-ikona" onClick={odeber} aria-label="Odebrat fotku" title="Odebrat fotku"><Ikona i="smazat" /></button>
         ) : <span className="obal-ikona" aria-hidden />}
@@ -175,9 +176,19 @@ export default function Obal() {
 
       {nacteno && !fotka && (
         <main className="obal-uvod">
-          <div className="obal-uvod-deska" aria-hidden><i /><b /></div>
-          <h1>Obal placky</h1>
-          <button className="obal-hlavni" onClick={() => vyberFotky.current?.click()}><Ikona i="fotka" />Nahrát fotku</button>
+          {/* prázdný obal s vykukující deskou: ukazuje, co z fotky vznikne,
+              a dá se na něj ťuknout stejně jako na tlačítko */}
+          <div className="obal-uvod-scena">
+            <i className="obal-uvod-deska" aria-hidden />
+            <button className="obal-uvod-obal" onClick={() => vyberFotky.current?.click()} aria-label="Nahrát fotku">
+              <span className="obal-uvod-plus" aria-hidden><Ikona i="plus" /></span>
+              <span className="obal-uvod-text" aria-hidden>Tvoje fotka</span>
+              <NalepkaNahled />
+            </button>
+          </div>
+          <div className="obal-uvod-dole">
+            <button className="obal-hlavni" onClick={() => vyberFotky.current?.click()}><Ikona i="fotka" />Nahrát fotku</button>
+          </div>
         </main>
       )}
 
@@ -210,6 +221,18 @@ export default function Obal() {
       {pracuju && <div className="obal-pracuju" role="status"><span>{pracuju}</span></div>}
     </div>
   );
+}
+
+/** Nálepka v rohu prázdného obalu, nakreslená stejně jako na výstupu. */
+function NalepkaNahled() {
+  const c = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const e = c.current;
+    if (!e) return;
+    e.width = e.height = 600;
+    kresliNalepku(e.getContext("2d")!, 0, 0, 600);
+  }, []);
+  return <canvas ref={c} className="obal-uvod-nalepka" aria-hidden />;
 }
 
 // ---------- posunutí výřezu ----------
